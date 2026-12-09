@@ -78,20 +78,41 @@ footer{margin-top:40px;color:var(--muted);font-size:12px;line-height:1.6}
 .pill{font-size:12px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 .pill b{color:var(--text);font-weight:600}
 nav.tabs{position:sticky;top:0;z-index:5;background:rgba(13,11,31,.88);backdrop-filter:blur(8px)}
-.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:12px;align-items:end;margin:4px 0 18px}
-.pod{position:relative;text-align:center;border-radius:16px;padding:18px 10px 14px;cursor:pointer;
-  background:linear-gradient(180deg,var(--c2),var(--panel) 75%);border:1px solid var(--c1);transition:transform .15s}
-.pod:hover{transform:translateY(-3px)}
-.pod.p1{--c1:#e9c46a;--c2:rgba(233,196,106,.22);padding-top:26px;box-shadow:0 10px 40px -12px rgba(233,196,106,.45)}
-.pod.p2{--c1:#c9cde0;--c2:rgba(201,205,224,.16)}
-.pod.p3{--c1:#d08b55;--c2:rgba(208,139,85,.18)}
-.pod .medal{width:38px;height:38px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;
-  font:700 17px Cinzel,serif;color:#1b1530;background:var(--c1);box-shadow:0 0 0 4px rgba(255,255,255,.06)}
-.pod.p1 .medal{width:46px;height:46px;font-size:20px}
-.pod .pn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .pe{font:700 26px Inter;color:var(--c1);margin:2px 0;font-variant-numeric:tabular-nums}
-.pod.p1 .pe{font-size:32px}
-.pod .pr{font-size:12px;color:var(--muted)}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:8px 0 20px;
+  padding:22px 14px 0;border-radius:18px;border:1px solid var(--line);overflow:hidden;
+  background:radial-gradient(420px 220px at 50% 0,rgba(233,196,106,.18),transparent 70%),linear-gradient(180deg,#1a1538,var(--panel))}
+.pod{display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0;transition:transform .15s}
+.pod:hover{transform:translateY(-4px)}
+.pod.p1{--c1:#f2cf6e;--c2:#a77a1f}.pod.p2{--c1:#dfe3f1;--c2:#7d84a3}.pod.p3{--c1:#e7a06a;--c2:#8a4f26}
+.pod .crownimg{width:44px;margin-bottom:-6px;filter:drop-shadow(0 4px 12px rgba(233,196,106,.6));position:relative;z-index:1}
+.pod .av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:700 22px Cinzel,serif;color:#fff;
+  background:linear-gradient(145deg,#3a2f74,#1f1a3d);border:3px solid var(--c1);box-shadow:0 0 0 4px rgba(0,0,0,.25),0 8px 24px -6px var(--c2)}
+.pod.p1 .av{width:76px;height:76px;font-size:28px}
+.pod .pn{font-weight:700;margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.pod .pe{font:700 22px Inter;color:var(--c1);font-variant-numeric:tabular-nums;line-height:1.2}
+.pod.p1 .pe{font-size:28px}
+.pod .pr{font-size:12px;color:var(--muted);margin-bottom:10px}
+.pod .step{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:start center;padding-top:8px;
+  font:700 30px Cinzel,serif;color:rgba(27,21,48,.8);
+  background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.pod.p1 .step{height:96px;font-size:40px}.pod.p2 .step{height:68px}.pod.p3 .step{height:50px}
+.mlist{display:none}
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}
+.mrow:first-child{border-top:0}
+.mrow .rb{flex:none;font-weight:700;color:var(--gold)}
+.mrow .rb.r1,.mrow .rb.r2,.mrow .rb.r3{color:#1b1530}
+.mrow .mid{flex:1;min-width:0}
+.mrow .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .ms{font-size:12px;color:var(--muted);margin-top:1px}
+.mrow .me{text-align:right;flex:none}
+.mrow .me b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.badge{display:flex;gap:11px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.badge .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;
+  background:radial-gradient(circle at 35% 30%,#4a3d8f,#221c47);border:2px solid var(--bc,#5b518f)}
+.badge.gold{--bc:#e9c46a;border-color:rgba(233,196,106,.45);background:linear-gradient(180deg,rgba(233,196,106,.09),var(--panel))}
+.badge.silver{--bc:#c9cde0}.badge.bronze{--bc:#d08b55}
+.badge .bt{font-weight:700;font-size:14px}.badge .bs{font-size:12px;color:var(--muted)}
 .rb{display:inline-block;min-width:34px;text-align:center;border-radius:7px;padding:1px 6px}
 .rb.r1{background:#e9c46a;color:#1b1530}.rb.r2{background:#c9cde0;color:#1b1530}.rb.r3{background:#d08b55;color:#1b1530}
 .form{display:inline-flex;gap:3px;vertical-align:middle}
@@ -112,7 +133,7 @@ details.ev .inner{padding:0 16px 14px}
 .place{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:var(--panel2);border:1px solid var(--line)}
 .place.first{background:#e9c46a;color:#1b1530;border-color:#e9c46a}
 .delta{font-weight:700;font-variant-numeric:tabular-nums}
-@media (max-width:640px){.hide-sm{display:none}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod{padding:14px 6px 10px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:24px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
+@media (max-width:640px){.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:17px}.pod.p1 .pe{font-size:21px}.pod .pr{font-size:10px}.pod .crownimg{width:34px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
 </style>
 </head>
@@ -182,7 +203,11 @@ function chips(values, current, key) {
 
 function rankTable(rows, opts = {}) {
   if (!rows.length) return '<div class="empty">No players match.</div>';
-  return `<div class="card scroll"><table>
+  const mob = `<div class="card mlist">${rows.map(p => `<div class="mrow" data-p="${p.id}">
+    <span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span>
+    <div class="mid"><div class="mn">${esc(p.name)}</div><div class="ms">${p.w}-${p.l}-${p.d} · ${pct(p.mw)} · ${p.events} events</div></div>
+    <div class="me"><b>${p.elo}</b>${formDots(p.id, opts.set)}</div></div>`).join('')}</div>`;
+  return mob + `<div class="card scroll desk-only"><table>
     <thead><tr><th>Rank</th><th class="num">Elo</th><th>Player</th><th>Record</th>
     <th class="num">MW%</th><th class="hide-sm">Form</th><th class="num hide-sm">GW%</th><th class="num hide-sm">Events</th><th class="num hide-sm">Peak</th></tr></thead>
     <tbody>${rows.map(p => `<tr class="row" data-p="${p.id}">
@@ -197,11 +222,53 @@ function formDots(id, set) {
   return `<span class="form" title="Last ${Math.min(5, rs.length)} matches">${rs.slice(-5).map(r => `<i class="${r}"></i>`).join('')}</span>`;
 }
 
+function initials(n) {
+  const w = String(n).replace(/[^A-Za-z0-9 ,._-]/g, '').split(/[\s,._-]+/).filter(Boolean);
+  return ((w[0] || '?')[0] + (w.length > 1 ? w[1][0] : (w[0] || '')[1] || '')).toUpperCase();
+}
+
 function podium(ranked) {
   if (state.q.trim() || ranked.length < 3) return '';
-  const card = (p, n) => `<div class="pod p${n}" data-p="${p.id}"><div class="medal">${n}</div>
-    <div class="pn">${esc(p.name)}</div><div class="pe">${p.elo}</div><div class="pr">${p.w}-${p.l}-${p.d} · ${pct(p.mw)}</div></div>`;
+  const card = (p, n) => `<div class="pod p${n}" data-p="${p.id}">
+    ${n === 1 ? '<img class="crownimg" src="crown.png" alt="">' : ''}
+    <div class="av">${esc(initials(p.name))}</div>
+    <div class="pn">${esc(p.name)}</div><div class="pe">${p.elo}</div>
+    <div class="pr">${p.w}-${p.l}-${p.d} · ${pct(p.mw)}</div><div class="step">${n}</div></div>`;
   return `<div class="podium">${card(ranked[1], 2)}${card(ranked[0], 1)}${card(ranked[2], 3)}</div>`;
+}
+
+function achievements(p) {
+  const hist = D.history[p.id] || [], out = [];
+  const add = (ic, t, sub, tier = '') => out.push({ ic, t, sub, tier });
+  const wins = hist.filter(h => h.place === 1);
+  if (wins.length) add('👑', wins.length > 1 ? `Set Champion ×${wins.length}` : 'Set Champion',
+    wins.map(h => (evById[h.e] || {}).store).filter(Boolean).slice(0, 3).join(', ') + (wins.length > 3 ? '…' : ''), 'gold');
+  const reign = Object.values(D.events.reduce((m, e) => { if (!m[e.store] || byNewest(e, m[e.store]) < 0) m[e.store] = e; return m; }, {}))
+    .filter(e => e.champion && String(e.champion.id) === String(p.id));
+  if (reign.length) add('🏰', 'Reigning Champion', reign.map(e => e.store).join(', '), 'gold');
+  const top4 = hist.filter(h => h.place && h.place <= 4).length;
+  if (top4 >= 3) add('🏅', `Top 4 ×${top4}`, 'Top-4 finishes at Set Championships', top4 >= 10 ? 'silver' : '');
+  const und = hist.filter(h => h.rec[1] === 0 && h.rounds.length >= 3).length;
+  if (und) add('🛡️', und > 1 ? `Undefeated ×${und}` : 'Undefeated', 'Went through an event without a loss', 'silver');
+  const club = [2000, 1900, 1800, 1700, 1600].find(c => p.peak >= c);
+  if (club) add('📈', `${club} Club`, `Peak Elo ${p.peak}`, club >= 1900 ? 'gold' : club >= 1800 ? 'silver' : 'bronze');
+  let best = 0, cur = 0, slay = null;
+  hist.forEach(h => h.rounds.forEach(r => {
+    if (r[3] === 'W') { cur++; best = Math.max(best, cur); const gap = r[2] - (r[6] - r[7]); if (gap >= 150 && (!slay || gap > slay.gap)) slay = { gap, o: r[1] }; }
+    else if (r[3] !== 'ID') cur = 0;
+  }));
+  if (best >= 6) add('🔥', `${best}-Match Win Streak`, 'Longest run of match wins', best >= 10 ? 'gold' : '');
+  if (slay) add('🗡️', 'Giant Slayer', `Beat ${nameOf(slay.o)} while ${Math.round(slay.gap)} Elo behind`, 'bronze');
+  const stores = new Set(hist.map(h => (evById[h.e] || {}).store).filter(Boolean)).size;
+  if (stores >= 5) add('🧭', 'Road Warrior', `Played Set Champs at ${stores} stores`);
+  if (p.events >= 20) add('⚙️', 'Iron Inkcaster', `${p.events} Set Championships played`, p.events >= 30 ? 'silver' : '');
+  D.sets.forEach(set => {
+    const r = (D.seasons[set] || []).filter(x => x.matches >= D.settings.season_min);
+    if (r[0] && String(r[0].id) === String(p.id)) add('⭐', `${set} #1`, 'Topped the season ranking', 'gold');
+  });
+  if (!out.length) return '';
+  return `<h4>Achievements</h4><div class="ach">${out.map(a => `<div class="badge ${a.tier}"><div class="ic">${a.ic}</div>
+    <div><div class="bt">${esc(a.t)}</div><div class="bs">${esc(a.sub)}</div></div></div>`).join('')}</div>`;
 }
 
 function eloChart(hist) {
@@ -223,6 +290,7 @@ function eloChart(hist) {
 }
 
 function bindTable() {
+  document.querySelectorAll('.mrow').forEach(r => r.onclick = () => location.hash = '#/player/' + r.dataset.p);
   document.querySelectorAll('.pod').forEach(c => c.onclick = () => location.hash = '#/player/' + c.dataset.p);
   document.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => location.hash = '#/player/' + tr.dataset.p);
 }
@@ -370,6 +438,7 @@ function player(id) {
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
          `<div class="stat ${k === 'Elo' || k === 'Rank' ? 'hi' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
     </div>
+    ${achievements(p)}
     <h4>Elo over time</h4>
     ${eloChart(D.history[id] || [])}
     <h4>Head-to-head</h4>
