@@ -1,0 +1,219 @@
+"""Pull finished Las Vegas-area Set Championships from Ravensburger Play Hub.
+
+Finished events never change, so each one is saved once under data/events/
+and skipped on later runs. Run:  python fetch.py
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from collections import Counter, defaultdict
+
+import config
+
+API = "https://api.ravensburgerplay.com/api/v2"
+HERE = os.path.dirname(os.path.abspath(__file__))
+EVENT_DIR = os.path.join(HERE, "data", "events")
+INDEX_PATH = os.path.join(HERE, "data", "events_index.json")
+HEADERS = {
+    "User-Agent": "LasVegasLorcanaElo/1.0 (community leaderboard)",
+    "Accept": "application/json",
+    "Origin": "https://tcg.ravensburgerplay.com",
+    "Referer": "https://tcg.ravensburgerplay.com/",
+}
+
+
+def get(url, tries=4):
+    for attempt in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.load(r)
+            time.sleep(0.25)  # be polite
+            return data
+        except Exception as e:  # noqa: BLE001
+            if attempt == tries - 1:
+                raise
+            print(f"  retry {attempt + 1} for {url}: {e}", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+
+
+def get_all(url):
+    """Follow Play Hub pagination and return every result."""
+    out = []
+    sep = "&" if "?" in url else "?"
+    page = 1
+    while True:
+        data = get(f"{url}{sep}page={page}")
+        out.extend(data.get("results", []))
+        if not data.get("next"):
+            return out
+        page += 1
+
+
+def norm(s):
+    return re.sub(r"[^a-z0-9 ]", "", (s or "").lower())
+
+
+def set_in_name(name):
+    n = norm(name)
+    # Longest names first so "Ursula's Return" wins over shorter matches.
+    for s in sorted(config.SETS, key=len, reverse=True):
+        if norm(s) and norm(s) in n:
+            return s
+    return None
+
+
+def list_past_events():
+    q = urllib.parse.urlencode({
+        "game_slug": "disney-lorcana",
+        "latitude": config.LATITUDE,
+        "longitude": config.LONGITUDE,
+        "num_miles": config.RADIUS_MILES,
+        "display_status": "past",
+        "page_size": 100,
+    })
+    return get_all(f"{API}/events/?{q}")
+
+
+def find_set_championships(events):
+    """Official SCs share a per-set event template; find those templates."""
+    by_template = defaultdict(list)
+    for e in events:
+        by_template[e.get("event_configuration_template") or "none"].append(e)
+
+    chosen = []
+    for template, evs in by_template.items():
+        if template == "none":
+            continue
+        sc_named = [e for e in evs if re.search(r"set\s*champ", e["name"] or "", re.I)]
+        if len(sc_named) / len(evs) < 0.6:
+            continue
+        sets = Counter(s for s in (set_in_name(e["name"]) for e in evs) if s)
+        template_set = sets.most_common(1)[0][0] if sets else None
+        for e in evs:
+            e["_set"] = template_set or set_in_name(e["name"]) or "Unknown set"
+            chosen.append(e)
+
+    ids = {e["id"] for e in chosen}
+    for e in events:
+        if e["id"] in config.FORCE_INCLUDE and e["id"] not in ids:
+            e["_set"] = set_in_name(e["name"]) or "Unknown set"
+            chosen.append(e)
+    chosen = [e for e in chosen if e["id"] not in config.FORCE_EXCLUDE]
+    finished = [
+        e for e in chosen
+        if (e.get("settings") or {}).get("event_lifecycle_status") == "EVENT_FINISHED"
+    ]
+    return sorted(finished, key=lambda e: e["start_datetime"])
+
+
+def player_ref(rel):
+    ues = rel.get("user_event_status") or {}
+    p = rel.get("player") or ues.get("user") or {}
+    pid = p.get("id") or ues.get("id")
+    name = ues.get("best_identifier") or p.get("best_identifier") or f"Player {pid}"
+    return pid, name
+
+
+def fetch_event(e):
+    rounds = []
+    for phase in sorted(e.get("tournament_phases") or [], key=lambda p: p.get("order_in_phases") or 0):
+        for rnd in sorted(phase.get("rounds") or [], key=lambda r: r.get("round_number") or 0):
+            rounds.append((phase, rnd))
+
+    players = {}
+    out_rounds = []
+    for i, (phase, rnd) in enumerate(rounds, start=1):
+        matches = get_all(f"{API}/tournament-rounds/{rnd['id']}/matches/paginated/?page_size=100")
+        ms = []
+        for m in sorted(matches, key=lambda m: m.get("table_number") or 0):
+            rels = sorted(m.get("player_match_relationships") or [], key=lambda r: r.get("player_order") or 0)
+            ids = []
+            for rel in rels:
+                pid, name = player_ref(rel)
+                if pid is None:
+                    continue
+                players[pid] = name
+                ids.append(pid)
+            winner = m.get("winning_player")
+            gw, gl = m.get("games_won_by_winner") or 0, m.get("games_won_by_loser") or 0
+            ms.append({
+                "p": ids,
+                "winner": winner,
+                # games from the perspective of ids[0]
+                "g": [gw, gl] if winner == (ids[0] if ids else None) else [gl, gw],
+                "bye": bool(m.get("match_is_bye")) or len(ids) < 2,
+                "id_draw": bool(m.get("match_is_intentional_draw")),
+                "draw": bool(m.get("match_is_unintentional_draw")),
+                "double_loss": bool(m.get("match_is_loss")) and not winner,
+                "status": m.get("status"),
+            })
+        out_rounds.append({
+            "n": i,
+            "phase": phase.get("phase_name") or "",
+            "matches": ms,
+        })
+
+    standings = []
+    if rounds:
+        last_round = rounds[-1][1]
+        rows = get_all(f"{API}/tournament-rounds/{last_round['id']}/standings/paginated/?page_size=100")
+        for r in sorted(rows, key=lambda r: r.get("rank") or 999):
+            p = r.get("player") or {}
+            ues = r.get("user_event_status") or {}
+            pid = p.get("id")
+            name = ues.get("best_identifier") or p.get("best_identifier")
+            if pid is not None and name:
+                players.setdefault(pid, name)
+            standings.append({
+                "pid": pid,
+                "rank": r.get("rank"),
+                "record": r.get("match_record") or r.get("record"),
+            })
+
+    store = e.get("store") or {}
+    return {
+        "id": e["id"],
+        "name": e["name"],
+        "start": e["start_datetime"],
+        "set": e["_set"],
+        "store": store.get("name") or "",
+        "store_id": store.get("id"),
+        "players_count": e.get("starting_player_count") or e.get("registered_user_count"),
+        "url": f"https://tcg.ravensburgerplay.com/events/{e['id']}",
+        "players": {str(k): v for k, v in players.items()},
+        "rounds": out_rounds,
+        "standings": standings,
+    }
+
+
+def main():
+    os.makedirs(EVENT_DIR, exist_ok=True)
+    print("Listing past Las Vegas-area events…")
+    events = list_past_events()
+    scs = find_set_championships(events)
+    print(f"{len(events)} past events, {len(scs)} finished Set Championships")
+
+    new = 0
+    for e in scs:
+        path = os.path.join(EVENT_DIR, f"{e['id']}.json")
+        if os.path.exists(path):
+            continue
+        print(f"  fetching {e['start_datetime'][:10]} {e['name']} ({(e.get('store') or {}).get('name')})")
+        data = fetch_event(e)
+        with open(path, "w") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        new += 1
+
+    index = [{"id": e["id"], "start": e["start_datetime"], "set": e["_set"]} for e in scs]
+    with open(INDEX_PATH, "w") as f:
+        json.dump(index, f, indent=1)
+    print(f"Done: {new} new event(s) saved.")
+
+
+if __name__ == "__main__":
+    main()

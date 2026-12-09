@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las Vegas Lorcana Elo</title>
+<meta name="description" content="Community Elo leaderboard for Las Vegas Disney Lorcana Set Championships.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0b1f; --panel:#17132f; --panel2:#1f1a3d; --line:#2e2757;
+  --text:#ece8ff; --muted:#9a93c4; --gold:#e9c46a; --gold2:#f4d98b;
+  --win:#5ad19a; --loss:#ef6f7a; --draw:#a9a3cf;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif}
+body{background:radial-gradient(1200px 500px at 50% -200px,#2b1f63 0,transparent 70%),var(--bg);min-height:100vh}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+header h1{font:700 clamp(22px,4.5vw,34px)/1.1 Cinzel,serif;letter-spacing:.04em;color:var(--gold);margin:8px 0 6px}
+header p{margin:0;color:var(--muted);font-size:14px}
+nav.tabs{display:flex;gap:4px;margin:22px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs a{padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-size:14px;letter-spacing:.02em}
+nav.tabs a.on{color:var(--gold);border-color:var(--gold)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.bar .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;gap:4px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 11px;font:600 13px Inter;cursor:pointer}
+.chip.on{background:var(--gold);color:#1b1530;border-color:var(--gold)}
+input[type=search],select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:14px Inter;min-width:0}
+input[type=search]{flex:1 1 180px}
+.count{color:var(--muted);font-size:13px;margin:0 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:10px 12px;background:var(--panel2);white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--line);white-space:nowrap}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#211b45}
+.num{text-align:right}
+.rank{color:var(--gold);font-weight:700}
+.elo{font-weight:700}
+.name{font-weight:600}
+.muted{color:var(--muted)}
+.W{color:var(--win);font-weight:600}.L{color:var(--loss);font-weight:600}.D,.ID{color:var(--draw);font-weight:600}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+.events{display:grid;gap:12px}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ev h3{margin:0 0 2px;font-size:15px}
+.ev .meta{color:var(--muted);font-size:13px}
+.champ{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--panel2);border-radius:10px}
+.crown{font-size:20px}
+.champ .who{font-weight:700;color:var(--gold2)}
+.toggle{background:none;border:0;color:var(--gold);font:600 13px Inter;cursor:pointer;padding:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0 18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.stat .v{font:700 20px Inter;margin-top:2px}
+.back{color:var(--gold);font-weight:600;font-size:14px;display:inline-block;margin-bottom:6px}
+h2.pname{font:700 26px Cinzel,serif;margin:4px 0 0;color:var(--text)}
+h4{margin:22px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.h2h{margin-top:10px}
+.empty{color:var(--muted);padding:24px;text-align:center}
+footer{margin-top:40px;color:var(--muted);font-size:12px;line-height:1.6}
+@media (max-width:640px){.hide-sm{display:none}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
+@media (min-width:641px){.short{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Las Vegas Lorcana Elo</h1>
+    <p>Community leaderboard tracking Disney Lorcana Set Championship results across the Las Vegas area.</p>
+  </header>
+  <nav class="tabs" id="tabs">
+    <a href="#/leaderboard" data-tab="leaderboard">Leaderboard</a>
+    <a href="#/season" data-tab="season">Season<span class="long"> Ranking</span></a>
+    <a href="#/results" data-tab="results"><span class="long">Tournament </span>Results</a>
+  </nav>
+  <main id="app"><div class="empty">Loading…</div></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+let D = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => (x * 100).toFixed(1) + '%';
+const sign = x => (x > 0 ? '+' : '') + x;
+const state = { min: 1, q: '', seasonMin: 10, season: null, resSet: 'All' };
+const evById = {};
+const rankById = {};
+
+fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
+  D = d;
+  d.events.forEach(e => evById[e.id] = e);
+  d.leaderboard.forEach((p, i) => rankById[p.id] = i + 1);
+  state.seasonMin = d.settings.season_min;
+  state.season = d.sets[d.sets.length - 1];
+  $('#title').textContent = d.title;
+  $('#foot').innerHTML = `Updated ${esc(d.updated)} · ${d.events.length} Set Championships · ${d.leaderboard.length} players.<br>
+    Elo: everyone starts at ${d.settings.start}; K=${d.settings.k}; rating scale ${d.settings.scale}; ratings update after every match.
+    Intentional draws and byes don't change ratings. Season Ranking restarts at ${d.settings.start} each set.<br>
+    Results from Ravensburger Play Hub. Unofficial fan site, not affiliated with Disney or Ravensburger.`;
+  route();
+}).catch(() => $('#app').innerHTML = '<div class="empty">Couldn\'t load the data.</div>');
+
+window.addEventListener('hashchange', route);
+
+function route() {
+  if (!D) return;
+  const [, page, arg] = (location.hash || '#/leaderboard').split('/');
+  const tab = page === 'player' ? 'leaderboard' : (page || 'leaderboard');
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  if (page === 'player') return player(decodeURIComponent(arg));
+  if (page === 'season') { if (arg) state.season = decodeURIComponent(arg); return season(); }
+  if (page === 'results') return results();
+  leaderboard();
+  window.scrollTo(0, 0);
+}
+
+function chips(values, current, key) {
+  return `<div class="chips">${values.map(v =>
+    `<button class="chip ${v === current ? 'on' : ''}" data-k="${key}" data-v="${v}">${v}</button>`).join('')}</div>`;
+}
+
+function rankTable(rows, opts = {}) {
+  if (!rows.length) return '<div class="empty">No players match.</div>';
+  return `<div class="card scroll"><table>
+    <thead><tr><th>Rank</th><th class="num">Elo</th><th>Player</th><th>Record</th>
+    <th class="num">MW%</th><th class="num hide-sm">GW%</th><th class="num hide-sm">Events</th><th class="num hide-sm">Peak</th></tr></thead>
+    <tbody>${rows.map(p => `<tr class="row" data-p="${p.id}">
+      <td class="rank">#${p._rank}</td><td class="num elo">${p.elo}</td><td class="name">${esc(p.name)}</td>
+      <td>${p.w}-${p.l}-${p.d}</td><td class="num">${pct(p.mw)}</td><td class="num hide-sm">${pct(p.gw)}</td>
+      <td class="num hide-sm">${p.events}</td><td class="num hide-sm">${p.peak}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function bindTable() {
+  document.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => location.hash = '#/player/' + tr.dataset.p);
+}
+
+function filterRows(list, min) {
+  const ranked = list.filter(p => p.matches >= min).map((p, i) => ({ ...p, _rank: i + 1 }));
+  const q = state.q.trim().toLowerCase();
+  return { ranked, shown: q ? ranked.filter(p => p.name.toLowerCase().includes(q)) : ranked };
+}
+
+function leaderboard() {
+  const { ranked, shown } = filterRows(D.leaderboard, state.min);
+  $('#app').innerHTML = `
+    <div class="bar"><span class="lbl">Min matches</span>${chips([1, 3, 5, 10, 20], state.min, 'min')}
+      <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
+    <p class="count">${ranked.length} of ${D.leaderboard.length} players</p>
+    ${rankTable(shown)}`;
+  bindControls(leaderboard);
+}
+
+function season() {
+  const list = D.seasons[state.season] || [];
+  const { ranked, shown } = filterRows(list, state.seasonMin);
+  const nEv = D.events.filter(e => e.set === state.season).length;
+  $('#app').innerHTML = `
+    <div class="bar"><select id="set">${D.sets.slice().reverse().map(s =>
+      `<option ${s === state.season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <span class="lbl">Min matches</span>${chips([1, 5, 10, 15, 20], state.seasonMin, 'seasonMin')}
+      <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
+    <p class="count">${esc(state.season)} season · ${nEv} Set Championships · ${ranked.length} of ${list.length} players ranked. Everyone starts the set at ${D.settings.start}.</p>
+    ${rankTable(shown)}`;
+  $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
+  bindControls(season);
+}
+
+function bindControls(redraw) {
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { state[b.dataset.k] = +b.dataset.v; redraw(); });
+  const q = $('#q');
+  if (q) q.oninput = () => { state.q = q.value; const pos = q.selectionStart; redraw(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+  bindTable();
+}
+
+function results() {
+  const sets = ['All', ...D.sets.slice().reverse()];
+  const evs = D.events.filter(e => state.resSet === 'All' || e.set === state.resSet);
+  $('#app').innerHTML = `
+    <div class="bar"><select id="rset">${sets.map(s => `<option ${s === state.resSet ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+    <span class="count" style="margin:0">${evs.length} Set Championships</span></div>
+    <div class="events">${evs.map(e => `
+      <div class="ev">
+        <h3>${esc(e.store)}</h3>
+        <div class="meta">${e.date} · ${esc(e.set)} · ${e.players} players · <a href="${e.url}" target="_blank" rel="noopener" class="muted">Play Hub ↗</a></div>
+        ${e.champion ? `<a class="champ" href="#/player/${e.champion.id}"><span class="crown">👑</span>
+          <div><div class="who">${esc(e.champion.name)}</div><div class="muted" style="font-size:13px">Champion · ${esc(e.champion.rec || '')}</div></div></a>` : ''}
+        <button class="toggle" data-e="${e.id}">Show standings ▾</button>
+        <div id="st-${e.id}" hidden></div>
+      </div>`).join('')}</div>`;
+  $('#rset').onchange = ev => { state.resSet = ev.target.value; results(); };
+  document.querySelectorAll('.toggle').forEach(b => b.onclick = () => {
+    const box = $('#st-' + b.dataset.e), e = evById[b.dataset.e];
+    if (box.hidden && !box.innerHTML) box.innerHTML = `<div class="card scroll" style="margin-top:8px"><table>
+      <thead><tr><th>Place</th><th>Player</th><th>Record</th></tr></thead><tbody>
+      ${e.standings.map(s => `<tr class="row" data-p="${s.id}"><td class="rank">#${s.rank}</td><td class="name">${esc(s.name)}</td><td>${esc(s.rec || '')}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    box.hidden = !box.hidden;
+    b.textContent = box.hidden ? 'Show standings ▾' : 'Hide standings ▴';
+    bindTable();
+  });
+}
+
+function nameOf(id) {
+  const p = D.leaderboard.find(x => String(x.id) === String(id));
+  return p ? p.name : 'Player ' + id;
+}
+
+function player(id) {
+  const p = D.leaderboard.find(x => String(x.id) === String(id));
+  const hist = (D.history[id] || []).slice().reverse();
+  if (!p) { $('#app').innerHTML = '<div class="empty">Player not found.</div>'; return; }
+  const opps = {};
+  hist.forEach(h => h.rounds.forEach(r => opps[r[1]] = nameOf(r[1])));
+  $('#app').innerHTML = `
+    <a class="back" href="#/leaderboard">← Leaderboard</a>
+    <h2 class="pname">${esc(p.name)}</h2>
+    <div class="stats">
+      ${[['Rank', '#' + rankById[p.id]], ['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
+         ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
+         `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
+    </div>
+    <h4>Head-to-head</h4>
+    <div class="bar"><select id="opp"><option value="">Choose an opponent…</option>
+      ${Object.entries(opps).sort((a, b) => a[1].localeCompare(b[1])).map(([oid, n]) => `<option value="${oid}">${esc(n)}</option>`).join('')}
+    </select></div><div id="h2h" class="h2h"></div>
+    <h4>Event history</h4>
+    ${hist.map(h => {
+      const e = evById[h.e] || {}; const d = h.end - h.start;
+      return `<div class="ev" style="margin-bottom:12px">
+        <h3>${esc(e.store || '')}</h3>
+        <div class="meta">${e.date || ''} · ${esc(e.set || '')} · Place #${h.place ?? '–'} of ${e.players || '?'} ·
+          Record ${h.rec.join('-')} · Elo ${h.end} <span class="${d >= 0 ? 'pos' : 'neg'}">${sign(d)}</span> · Opp avg ${h.opp ?? '–'}</div>
+        <div class="card scroll" style="margin-top:10px"><table>
+          <thead><tr><th>Rd</th><th>Opponent</th><th>Result</th><th class="num">Elo</th><th class="num">Δ</th></tr></thead><tbody>
+          ${h.rounds.map(r => `<tr class="row" data-p="${r[1]}"><td>${r[0]}</td>
+            <td><span class="name">${esc(nameOf(r[1]))}</span> <span class="muted">(${r[2]})</span></td>
+            <td class="${r[3]}">${r[3] === 'ID' ? 'ID' : r[3] === 'W' ? 'WIN' : r[3] === 'L' ? 'LOSS' : 'DRAW'} ${r[4]}-${r[5]}</td>
+            <td class="num">${r[6]}</td><td class="num ${r[7] >= 0 ? 'pos' : 'neg'}">${sign(r[7])}</td></tr>`).join('')}
+          </tbody></table></div></div>`;
+    }).join('')}`;
+  $('#opp').onchange = ev => {
+    const oid = ev.target.value; const box = $('#h2h');
+    if (!oid) { box.innerHTML = ''; return; }
+    const rows = [];
+    hist.forEach(h => h.rounds.forEach(r => { if (String(r[1]) === oid) rows.push({ e: evById[h.e] || {}, r }); }));
+    const w = rows.filter(x => x.r[3] === 'W').length, l = rows.filter(x => x.r[3] === 'L').length;
+    box.innerHTML = `<div class="stat" style="margin-bottom:10px"><div class="k">vs ${esc(nameOf(oid))}</div>
+      <div class="v">${w}-${l}-${rows.length - w - l}</div></div>
+      <div class="card scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Rd</th><th>Result</th></tr></thead><tbody>
+      ${rows.map(x => `<tr><td>${x.e.date || ''}</td><td>${esc(x.e.store || '')}</td><td>${x.r[0]}</td>
+        <td class="${x.r[3]}">${x.r[3]} ${x.r[4]}-${x.r[5]}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  bindTable();
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
