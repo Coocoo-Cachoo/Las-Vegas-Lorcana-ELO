@@ -19,6 +19,7 @@ API = "https://api.ravensburgerplay.com/api/v2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVENT_DIR = os.path.join(HERE, "data", "events")
 INDEX_PATH = os.path.join(HERE, "data", "events_index.json")
+UPCOMING_PATH = os.path.join(HERE, "data", "upcoming.json")
 HEADERS = {
     "User-Agent": "LasVegasLorcanaElo/1.0 (community leaderboard)",
     "Accept": "application/json",
@@ -79,19 +80,23 @@ def set_in_name(name):
     return None
 
 
-def list_past_events():
+def list_events(status):
     q = urllib.parse.urlencode({
         "game_slug": "disney-lorcana",
         "latitude": config.LATITUDE,
         "longitude": config.LONGITUDE,
         "num_miles": config.RADIUS_MILES,
-        "display_status": "past",
+        "display_status": status,
         "page_size": 100,
     })
     return get_all(f"{API}/events/?{q}")
 
 
-def find_set_championships(events):
+def list_past_events():
+    return list_events("past")
+
+
+def find_set_championships(events, finished_only=True):
     """Official SCs share a per-set event template; find those templates."""
     by_template = defaultdict(list)
     for e in events:
@@ -117,6 +122,8 @@ def find_set_championships(events):
             chosen.append(e)
     chosen = [e for e in chosen if e["id"] not in config.FORCE_EXCLUDE
               and (e.get("store") or {}).get("id") not in config.EXCLUDE_STORES]
+    if not finished_only:
+        return sorted(chosen, key=lambda e: e["start_datetime"])
     finished = [
         e for e in chosen
         if (e.get("settings") or {}).get("event_lifecycle_status") == "EVENT_FINISHED"
@@ -204,7 +211,39 @@ def fetch_event(e):
     }
 
 
+def save_upcoming():
+    """Upcoming Set Championships for the site's Upcoming tab (not rated)."""
+    events = list_events("upcoming")
+    scs = [e for e in find_set_championships(events, finished_only=False)
+           if (e.get("event_status") or "SCHEDULED") not in ("CANCELLED", "CANCELED")]
+    out = []
+    for e in scs:
+        store = e.get("store") or {}
+        out.append({
+            "id": e["id"],
+            "name": e["name"],
+            "start": e["start_datetime"],
+            "set": e["_set"],
+            "store": store.get("name"),
+            "city": store.get("city"),
+            "address": e.get("full_address") or store.get("full_address"),
+            "cost": e.get("cost_in_cents"),
+            "capacity": e.get("capacity"),
+            "registered": e.get("registered_user_count"),
+            "status": (e.get("settings") or {}).get("event_lifecycle_status"),
+            "format": (e.get("gameplay_format") or {}).get("name"),
+            "url": f"https://tcg.ravensburgerplay.com/events/{e['id']}",
+        })
+    with open(UPCOMING_PATH, "w") as f:
+        json.dump(out, f, indent=1)
+    print(f"{len(events)} upcoming events, {len(out)} upcoming Set Championships")
+
+
 def main():
+    try:
+        save_upcoming()
+    except Exception as err:  # noqa: BLE001
+        print(f"  could not refresh upcoming Set Championships: {err}", file=sys.stderr)
     os.makedirs(EVENT_DIR, exist_ok=True)
     print("Listing past Las Vegas-area events…")
     events = list_past_events()

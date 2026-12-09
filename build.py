@@ -6,7 +6,8 @@ import glob
 import json
 import os
 from collections import defaultdict
-from datetime import datetime, timezone
+import urllib.request
+from datetime import datetime, timedelta, timezone
 
 import config
 
@@ -127,6 +128,29 @@ class Ladder:
         return out
 
 
+def current_set():
+    """Newest set whose wide release has happened (Las Vegas time)."""
+    today = (datetime.now(timezone.utc) - timedelta(hours=8)).strftime("%Y-%m-%d")
+    released = [s for s in config.SETS if config.SET_RELEASES.get(s, "9999") <= today]
+    return released[-1] if released else None
+
+
+def set_style(name):
+    """Theme for the current set; downloads its banner so the site hosts it."""
+    style = dict(config.SET_STYLE.get(name) or {})
+    url = style.get("banner")
+    if url:
+        dest = os.path.join(HERE, "site", "banner.jpg")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "LasVegasLorcanaElo/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r, open(dest, "wb") as f:
+                f.write(r.read())
+            style["banner"] = "banner.jpg"
+        except Exception as err:  # noqa: BLE001
+            print(f"  banner download failed, linking it instead: {err}")
+    return style
+
+
 def main():
     events = []
     for path in glob.glob(os.path.join(EVENT_DIR, "*.json")):
@@ -148,7 +172,16 @@ def main():
         overall.play_event(ev)
         seasons[ev["set"]].play_event(ev)
 
-    set_order = [s for s in config.SETS if s in seasons] + sorted(s for s in seasons if s not in config.SETS)
+    cur = current_set()
+    set_order = [s for s in config.SETS if s in seasons or s == cur] + sorted(s for s in seasons if s not in config.SETS)
+
+    upcoming = []
+    up_path = os.path.join(HERE, "data", "upcoming.json")
+    if os.path.exists(up_path):
+        with open(up_path) as f:
+            now = datetime.now(timezone.utc).isoformat()
+            upcoming = [e for e in json.load(f) if (e.get("start") or "") >= now[:10]
+                        and e.get("store") not in config.EXCLUDE_STORES.values()]
 
     results = []
     for ev in sorted(events, key=lambda e: (e["start"], e["id"]), reverse=True):
@@ -205,6 +238,9 @@ def main():
             "season_min": config.SEASON_MIN_MATCHES,
         },
         "sets": set_order,
+        "current_set": cur,
+        "style": set_style(cur),
+        "upcoming": upcoming,
         "leaderboard": overall.table(names),
         "seasons": {s: seasons[s].table(names) for s in set_order},
         "history": {str(p): h for p, h in overall.history.items()},
