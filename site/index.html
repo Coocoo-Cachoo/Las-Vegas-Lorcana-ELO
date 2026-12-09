@@ -70,15 +70,60 @@ h4{margin:22px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08
 .h2h{margin-top:10px}
 .empty{color:var(--muted);padding:24px;text-align:center}
 footer{margin-top:40px;color:var(--muted);font-size:12px;line-height:1.6}
-@media (max-width:640px){.hide-sm{display:none}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
+/* --- design refresh --- */
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:52px;height:auto;filter:drop-shadow(0 4px 14px rgba(233,196,106,.35))}
+.brand h1{margin:0 0 2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{font-size:12px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.pill b{color:var(--text);font-weight:600}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(13,11,31,.88);backdrop-filter:blur(8px)}
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:12px;align-items:end;margin:4px 0 18px}
+.pod{position:relative;text-align:center;border-radius:16px;padding:18px 10px 14px;cursor:pointer;
+  background:linear-gradient(180deg,var(--c2),var(--panel) 75%);border:1px solid var(--c1);transition:transform .15s}
+.pod:hover{transform:translateY(-3px)}
+.pod.p1{--c1:#e9c46a;--c2:rgba(233,196,106,.22);padding-top:26px;box-shadow:0 10px 40px -12px rgba(233,196,106,.45)}
+.pod.p2{--c1:#c9cde0;--c2:rgba(201,205,224,.16)}
+.pod.p3{--c1:#d08b55;--c2:rgba(208,139,85,.18)}
+.pod .medal{width:38px;height:38px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;
+  font:700 17px Cinzel,serif;color:#1b1530;background:var(--c1);box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+.pod.p1 .medal{width:46px;height:46px;font-size:20px}
+.pod .pn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pe{font:700 26px Inter;color:var(--c1);margin:2px 0;font-variant-numeric:tabular-nums}
+.pod.p1 .pe{font-size:32px}
+.pod .pr{font-size:12px;color:var(--muted)}
+.rb{display:inline-block;min-width:34px;text-align:center;border-radius:7px;padding:1px 6px}
+.rb.r1{background:#e9c46a;color:#1b1530}.rb.r2{background:#c9cde0;color:#1b1530}.rb.r3{background:#d08b55;color:#1b1530}
+.form{display:inline-flex;gap:3px;vertical-align:middle}
+.form i{width:8px;height:8px;border-radius:2px;background:var(--draw);opacity:.55}
+.form i.W{background:var(--win);opacity:1}.form i.L{background:var(--loss);opacity:1}
+.chartcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
+.chartcard svg{display:block;width:100%;height:180px}
+.chartcard .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.stat.hi{border-color:rgba(233,196,106,.5);background:linear-gradient(180deg,rgba(233,196,106,.12),var(--panel))}
+.stat.hi .v{color:var(--gold2)}
+details.ev{padding:0}
+details.ev summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center}
+details.ev summary::-webkit-details-marker{display:none}
+details.ev summary .grow{flex:1;min-width:0}
+details.ev summary .chev{color:var(--muted);transition:transform .15s}
+details.ev[open] summary .chev{transform:rotate(180deg)}
+details.ev .inner{padding:0 16px 14px}
+.place{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:var(--panel2);border:1px solid var(--line)}
+.place.first{background:#e9c46a;color:#1b1530;border-color:#e9c46a}
+.delta{font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.hide-sm{display:none}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod{padding:14px 6px 10px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:24px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1 id="title">Las Vegas Lorcana Elo</h1>
-    <p>Community leaderboard tracking Disney Lorcana Set Championship results across the Las Vegas area.</p>
+    <div class="brand"><img src="crown.png" alt=""><div>
+      <h1 id="title">Las Vegas Lorcana Elo</h1>
+      <p>Community leaderboard tracking Disney Lorcana Set Championship results across the Las Vegas area.</p>
+    </div></div>
+    <div class="pills" id="pills"></div>
   </header>
   <nav class="tabs" id="tabs">
     <a href="#/leaderboard" data-tab="leaderboard">Leaderboard</a>
@@ -105,6 +150,10 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   state.seasonMin = d.settings.season_min;
   state.season = d.sets[d.sets.length - 1];
   $('#title').textContent = d.title;
+  const champs = d.events.filter(e => e.url).length;
+  $('#pills').innerHTML = [[champs, 'Set Championships'], [d.leaderboard.length, 'players'],
+    [new Set(d.events.map(e => e.store)).size, 'stores'], [esc(d.sets[d.sets.length - 1]), 'current set']]
+    .map(([v, k]) => `<span class="pill"><b>${v}</b> ${k}</span>`).join('');
   $('#foot').innerHTML = `Updated ${esc(d.updated)} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
     Elo: everyone starts at ${d.settings.start}; K=${d.settings.k}; rating scale ${d.settings.scale}; ratings update after every match.
     Intentional draws and byes don't change ratings. Season Ranking restarts at ${d.settings.start} each set.<br>
@@ -135,14 +184,46 @@ function rankTable(rows, opts = {}) {
   if (!rows.length) return '<div class="empty">No players match.</div>';
   return `<div class="card scroll"><table>
     <thead><tr><th>Rank</th><th class="num">Elo</th><th>Player</th><th>Record</th>
-    <th class="num">MW%</th><th class="num hide-sm">GW%</th><th class="num hide-sm">Events</th><th class="num hide-sm">Peak</th></tr></thead>
+    <th class="num">MW%</th><th class="hide-sm">Form</th><th class="num hide-sm">GW%</th><th class="num hide-sm">Events</th><th class="num hide-sm">Peak</th></tr></thead>
     <tbody>${rows.map(p => `<tr class="row" data-p="${p.id}">
-      <td class="rank">#${p._rank}</td><td class="num elo">${p.elo}</td><td class="name">${esc(p.name)}</td>
-      <td>${p.w}-${p.l}-${p.d}</td><td class="num">${pct(p.mw)}</td><td class="num hide-sm">${pct(p.gw)}</td>
+      <td class="rank"><span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span></td><td class="num elo">${p.elo}</td><td class="name">${esc(p.name)}</td>
+      <td>${p.w}-${p.l}-${p.d}</td><td class="num">${pct(p.mw)}</td><td class="hide-sm">${formDots(p.id, opts.set)}</td><td class="num hide-sm">${pct(p.gw)}</td>
       <td class="num hide-sm">${p.events}</td><td class="num hide-sm">${p.peak}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+function formDots(id, set) {
+  const rs = [];
+  (D.history[id] || []).forEach(h => { if (!set || (evById[h.e] || {}).set === set) h.rounds.forEach(r => rs.push(r[3])); });
+  return `<span class="form" title="Last ${Math.min(5, rs.length)} matches">${rs.slice(-5).map(r => `<i class="${r}"></i>`).join('')}</span>`;
+}
+
+function podium(ranked) {
+  if (state.q.trim() || ranked.length < 3) return '';
+  const card = (p, n) => `<div class="pod p${n}" data-p="${p.id}"><div class="medal">${n}</div>
+    <div class="pn">${esc(p.name)}</div><div class="pe">${p.elo}</div><div class="pr">${p.w}-${p.l}-${p.d} · ${pct(p.mw)}</div></div>`;
+  return `<div class="podium">${card(ranked[1], 2)}${card(ranked[0], 1)}${card(ranked[2], 3)}</div>`;
+}
+
+function eloChart(hist) {
+  if (hist.length < 2) return '';
+  const pts = [hist[0].start, ...hist.map(h => h.end)];
+  const lo = Math.min(...pts) - 15, hi = Math.max(...pts) + 15, W = 600, H = 180, n = pts.length - 1;
+  const xy = pts.map((v, i) => [i / n * W, H - (v - lo) / (hi - lo) * H]);
+  const line = xy.map(p => p.map(x => x.toFixed(1)).join(',')).join(' ');
+  const pk = pts.indexOf(Math.max(...pts));
+  const base = H - (D.settings.start - lo) / (hi - lo) * H;
+  const first = (evById[hist[0].e] || {}).date || '', last = (evById[hist[hist.length - 1].e] || {}).date || '';
+  return `<div class="chartcard"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Elo over time">
+    <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c46a" stop-opacity=".35"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></linearGradient></defs>
+    ${base > 0 && base < H ? `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#2e2757" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}
+    <polygon points="0,${H} ${line} ${W},${H}" fill="url(#ar)"/>
+    <polyline points="${line}" fill="none" stroke="#e9c46a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${xy[pk][0]}" cy="${xy[pk][1]}" r="4" fill="#f4d98b" vector-effect="non-scaling-stroke"/>
+  </svg><div class="axis"><span>${first}</span><span>Peak ${Math.max(...pts)} · dashed line = ${D.settings.start} start</span><span>${last}</span></div></div>`;
+}
+
 function bindTable() {
+  document.querySelectorAll('.pod').forEach(c => c.onclick = () => location.hash = '#/player/' + c.dataset.p);
   document.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => location.hash = '#/player/' + tr.dataset.p);
 }
 
@@ -167,7 +248,7 @@ function leaderboard() {
       <span class="lbl">Min matches</span>${chips([1, 3, 5, 10, 20], state.min, 'min')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${ranked.length} of ${D.leaderboard.length} players${state.active ? ' · active = played a Set Championship in the last 6 months' : ''}</p>
-    ${rankTable(shown)}`;
+    ${podium(ranked)}${rankTable(shown)}`;
   $('#act1').onclick = () => { state.active = true; leaderboard(); };
   $('#act0').onclick = () => { state.active = false; leaderboard(); };
   bindControls(leaderboard);
@@ -183,7 +264,7 @@ function season() {
       <span class="lbl">Min matches</span>${chips([1, 5, 10, 15, 20], state.seasonMin, 'seasonMin')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${esc(state.season)} season · ${nEv} Set Championships · ${ranked.length} of ${list.length} players ranked. Everyone starts the set at ${D.settings.start}.</p>
-    ${rankTable(shown)}`;
+    ${podium(ranked)}${rankTable(shown, { set: state.season })}`;
   $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
   bindControls(season);
 }
@@ -287,26 +368,29 @@ function player(id) {
     <div class="stats">
       ${[['Rank', '#' + rankById[p.id]], ['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
-         `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
+         `<div class="stat ${k === 'Elo' || k === 'Rank' ? 'hi' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
     </div>
+    <h4>Elo over time</h4>
+    ${eloChart(D.history[id] || [])}
     <h4>Head-to-head</h4>
     <div class="bar"><select id="opp"><option value="">Choose an opponent…</option>
       ${Object.entries(opps).sort((a, b) => a[1].localeCompare(b[1])).map(([oid, n]) => `<option value="${oid}">${esc(n)}</option>`).join('')}
     </select></div><div id="h2h" class="h2h"></div>
     <h4>Event history</h4>
-    ${hist.map(h => {
+    ${hist.map((h, hi) => {
       const e = evById[h.e] || {}; const d = h.end - h.start;
-      return `<div class="ev" style="margin-bottom:12px">
-        <h3>${esc(e.store || '')}</h3>
-        <div class="meta">${e.date || ''} · ${esc(e.set || '')} · Place #${h.place ?? '–'} of ${e.players || '?'} ·
-          Record ${h.rec.join('-')} · Elo ${h.end} <span class="${d >= 0 ? 'pos' : 'neg'}">${sign(d)}</span> · Opp avg ${h.opp ?? '–'}</div>
-        <div class="card scroll" style="margin-top:10px"><table>
+      return `<details class="ev" style="margin-bottom:10px" ${hi === 0 ? 'open' : ''}>
+        <summary><div class="place ${h.place === 1 ? 'first' : ''}">${h.place ? '#' + h.place : '–'}</div>
+          <div class="grow"><h3>${esc(e.store || '')}</h3>
+          <div class="meta">${e.date || ''} · ${esc(e.set || '')} · ${h.rec.join('-')} of ${e.players || '?'} players<span class="hide-sm"> · Opp avg ${h.opp ?? '–'}</span></div></div>
+          <div class="delta ${d >= 0 ? 'pos' : 'neg'}">${sign(d)}</div><span class="chev">▾</span></summary>
+        <div class="inner"><div class="card scroll"><table>
           <thead><tr><th>Rd</th><th>Opponent</th><th>Result</th><th class="num">Elo</th><th class="num">Δ</th></tr></thead><tbody>
           ${h.rounds.map(r => `<tr class="row" data-p="${r[1]}"><td>${r[0]}</td>
             <td><span class="name">${esc(nameOf(r[1]))}</span> <span class="muted">(${r[2]})</span></td>
             <td class="${r[3]}">${r[3] === 'ID' ? 'ID' : r[3] === 'W' ? 'WIN' : r[3] === 'L' ? 'LOSS' : 'DRAW'} ${r[4]}-${r[5]}</td>
             <td class="num">${r[6]}</td><td class="num ${r[7] >= 0 ? 'pos' : 'neg'}">${sign(r[7])}</td></tr>`).join('')}
-          </tbody></table></div></div>`;
+          </tbody></table></div></div></details>`;
     }).join('')}`;
   $('#opp').onchange = ev => {
     const oid = ev.target.value; const box = $('#h2h');
