@@ -80,4 +80,10 @@ MANUAL_RESULTS = [
     },
 ]
 
+# Store tiers set by hand, overriding the estimate (e.g. a prerelease Play Hub
+# doesn't show). Values: "Legendary", "Standard" or "Below Standard".
+STORE_TIER_OVERRIDES = {
+    "Maximum Comics Northwest": "Legendary",
+}
+
 SITE_TITLE = "Las Vegas Lorcana Elo"

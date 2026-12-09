@@ -68,7 +68,7 @@ tr.leg{cursor:pointer}
 tr.leg:hover td{background:#211b45}
 .champ .who{font-weight:700;color:var(--gold2)}
 .toggle{background:none;border:0;color:var(--gold);font:600 13px Inter;cursor:pointer;padding:8px 0 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0 18px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 18px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .stat .v{font:700 20px Inter;margin-top:2px}
@@ -182,9 +182,14 @@ h3 a.storelink:hover{color:var(--gold)}
 tr.row[class*=t-] td{background:color-mix(in srgb,var(--tc) 7%,transparent)}
 tr.row[class*=t-] td:first-child{box-shadow:inset 4px 0 0 var(--tc)}
 tr.row.t-Bronze td{background:transparent}
-.tierhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:14px;padding:14px 16px;margin:4px 0 12px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);
+.phead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:14px;padding:14px 16px;margin:4px 0 12px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);
   background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 30%,var(--panel)) 0,var(--panel) 75%)}
-.tierhead h2.pname{margin:0}.tierhead .tier{margin-left:0}
+.phead h2.pname{margin:0}.phead .tier{margin-left:0}
+.phead .prank{font:700 22px Inter;color:var(--gold);font-variant-numeric:tabular-nums}
+.ev.st-Legendary{border-left:4px solid #f2c14e;background:linear-gradient(100deg,rgba(242,193,78,.14),var(--panel) 55%)}
+.ev.st-Standard{border-left:4px solid #3fd0c9;background:linear-gradient(100deg,rgba(63,208,201,.12),var(--panel) 55%)}
+h4.tierhead{color:var(--muted)}
+details.ev.more{display:none}
 .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
 .chartcard svg{display:block;width:100%;height:180px}
 .chartcard .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
@@ -200,7 +205,11 @@ details.ev .inner{padding:0 16px 14px}
 .place{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:var(--panel2);border:1px solid var(--line)}
 .place.first{background:#e9c46a;color:#1b1530;border-color:#e9c46a}
 .delta{font-weight:700;font-variant-numeric:tabular-nums}
-@media (max-width:640px){header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:17px}.pod.p1 .pe{font-size:21px}.pod .pr{font-size:10px}.pod .crownimg{width:34px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
+@media (max-width:640px){.rivals{gap:8px}.rival{padding:10px 12px;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
+.rival .rn{grid-column:1}.rival .rm{grid-column:1;grid-row:2;margin:0}.rival .rr{grid-column:2;grid-row:1/3;gap:8px}.rival .rr b{font-size:18px}.rival .wbar{grid-column:1/3;margin-top:6px}
+.lbbar>*{order:3}.lbbar>.chips:first-child{order:0}.lbbar #q{order:1;flex:1 1 100%}
+.stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 10px}.stat .v{font-size:18px}.phead{padding:12px 14px}.phead .prank{font-size:19px}
+header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:17px}.pod.p1 .pe{font-size:21px}.pod .pr{font-size:10px}.pod .crownimg{width:34px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
 </style>
 </head>
@@ -238,7 +247,7 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   d.leaderboard.forEach((p, i) => rankById[p.id] = i + 1);
   state.seasonMin = d.settings.season_min;
   const cur = d.current_set || d.sets[d.sets.length - 1];
-  state.season = cur;
+  state.season = seasonDefault(d, cur);
   applyStyle(d.style || {}, cur);
   $('#title').textContent = d.title;
   const champs = d.events.filter(e => e.url).length;
@@ -378,7 +387,7 @@ function filterRows(list, min, useActive) {
 function leaderboard() {
   const { ranked, shown } = filterRows(D.leaderboard, state.min, state.active);
   $('#app').innerHTML = `
-    <div class="bar"><div class="chips">
+    <div class="bar lbbar"><div class="chips">
       <button class="chip ${state.active ? 'on' : ''}" id="act1">Active only</button>
       <button class="chip ${state.active ? '' : 'on'}" id="act0">All players</button></div>
       <span class="lbl">Min matches</span>${chips([1, 3, 5, 10, 20], state.min, 'min')}
@@ -455,7 +464,7 @@ function results() {
       const cur = st.evs[0];
       const head = st.tier !== lastTier ? `<h4 class="tierhead">${heads[st.tier]}</h4>` : '';
       lastTier = st.tier;
-      return `${head}<div class="ev">
+      return `${head}<div class="ev st-${st.tier.replace(' ', '')}">
         <h3>${st.tier === 'Legendary' ? LEGEND + ' ' : ''}<a class="storelink" href="#/store/${encodeURIComponent(st.name)}">${esc(st.name)} <span class="muted" style="font-size:13px">›</span></a></h3>
         <div class="meta">${metaLine(cur)}</div>
         ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ''}
@@ -523,6 +532,16 @@ function store(name) {
       </tbody></table></div>` : '<div class="empty">Not enough matches yet.</div>'}`;
   bindTable();
   window.scrollTo(0, 0);
+}
+
+function seasonDefault(d, cur) {
+  // Stay on the previous set's season until the new set's first Set Championship day.
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const started = (d.seasons[cur] || []).length ||
+    (d.upcoming || []).some(e => e.set === cur && new Date(e.start).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }) <= today);
+  if (started) return cur;
+  const withEvents = d.sets.filter(s => (d.seasons[s] || []).length);
+  return withEvents[withEvents.length - 1] || cur;
 }
 
 function applyStyle(st, setName) {
@@ -620,11 +639,11 @@ function player(id) {
   hist.forEach(h => h.rounds.forEach(r => opps[r[1]] = nameOf(r[1])));
   $('#app').innerHTML = `
     <a class="back" href="#/leaderboard">← Leaderboard</a>
-    <div class="tierhead t-${tierOfElo(p.elo)}"><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}</div>
+    <div class="phead t-${tierOfElo(p.elo)}"><span class="prank">#${currentRanks()[p.id] || rankById[p.id]}</span><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}</div>
     <div class="stats">
-      ${[['Rank', '#' + (currentRanks()[p.id] || rankById[p.id])], ['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
+      ${[['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
-         `<div class="stat ${k === 'Elo' || k === 'Rank' ? 'hi' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
+         `<div class="stat ${k === 'Elo' ? 'hi' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
     </div>
     ${achievements(p)}
     <h4>Elo over time</h4>
@@ -637,7 +656,7 @@ function player(id) {
     <h4>Event history</h4>
     ${hist.map((h, hi) => {
       const e = evById[h.e] || {}; const d = h.end - h.start;
-      return `<details class="ev" style="margin-bottom:10px" ${hi === 0 ? 'open' : ''}>
+      return `<details class="ev ${hi >= 8 ? 'more' : ''}" style="margin-bottom:10px" ${hi === 0 ? 'open' : ''}>
         <summary><div class="place ${h.place === 1 ? 'first' : ''}">${h.place ? '#' + h.place : '–'}</div>
           <div class="grow"><h3>${esc(e.store || '')}</h3>
           <div class="meta">${e.date || ''} · ${esc(e.set || '')} · ${h.rec.join('-')} of ${e.players || '?'} players<span class="hide-sm"> · Opp avg ${h.opp ?? '–'}</span></div></div>
@@ -649,7 +668,9 @@ function player(id) {
             <td class="${r[3]}">${r[3] === 'ID' ? 'ID' : r[3] === 'W' ? 'WIN' : r[3] === 'L' ? 'LOSS' : 'DRAW'} ${r[4]}-${r[5]}</td>
             <td class="num">${r[6]}</td><td class="num ${r[7] >= 0 ? 'pos' : 'neg'}">${sign(r[7])}</td></tr>`).join('')}
           </tbody></table></div></div></details>`;
-    }).join('')}`;
+    }).join('')}
+    ${hist.length > 8 ? `<button class="btn ghost" id="moreev" style="width:100%">Show all ${hist.length} events</button>` : ''}`;
+  const mb = $('#moreev'); if (mb) mb.onclick = () => { document.querySelectorAll('details.ev.more').forEach(x => x.classList.remove('more')); mb.remove(); };
   $('#opp').onchange = ev => {
     const oid = ev.target.value; const box = $('#h2h');
     if (!oid) { box.innerHTML = ''; return; }
