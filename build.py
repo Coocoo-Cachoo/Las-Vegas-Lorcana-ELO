@@ -135,6 +135,21 @@ def current_set():
     return released[-1] if released else None
 
 
+def shrink(path, width=1600):
+    """Resize/recompress the banner so phones download less. Skips if Pillow is missing."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    try:
+        im = Image.open(path).convert("RGB")
+        if im.width > width:
+            im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+        im.save(path, "JPEG", quality=80, optimize=True, progressive=True)
+    except Exception as err:  # noqa: BLE001
+        print(f"  could not shrink banner: {err}")
+
+
 def set_style(name):
     """Theme for the current set; downloads its banner so the site hosts it."""
     style = dict(config.SET_STYLE.get(name) or {})
@@ -145,6 +160,7 @@ def set_style(name):
             req = urllib.request.Request(url, headers={"User-Agent": "LasVegasLorcanaElo/1.0"})
             with urllib.request.urlopen(req, timeout=30) as r, open(dest, "wb") as f:
                 f.write(r.read())
+            shrink(dest)
             style["banner"] = "banner.jpg"
         except Exception as err:  # noqa: BLE001
             print(f"  banner download failed, linking it instead: {err}")

@@ -121,7 +121,13 @@ header.hero .setname{font:700 11px Inter;letter-spacing:.14em;text-transform:upp
 .uinfo{flex:1;min-width:0}.uinfo h3{margin:0 0 2px;font-size:16px}
 .uinfo .meta{font-size:13px;color:var(--muted)}
 .ugo{flex:none;font-weight:600;color:var(--gold);font-size:13px}
-.spots{font-weight:600;color:var(--text)}.spots.full{color:var(--loss)}
+.uday .rel{background:var(--pop,var(--gold));color:#1b1530;border-radius:6px;padding:1px 7px;margin-right:4px;letter-spacing:.06em}
+.nextup{display:inline-block;font-size:13px;margin-top:8px;padding:4px 11px;border-radius:999px;white-space:nowrap;
+  background:color-mix(in srgb,var(--pop,var(--gold)) 16%,transparent);border:1px solid color-mix(in srgb,var(--pop,var(--gold)) 45%,transparent);color:var(--text)}
+.nextup b{color:var(--pop,var(--gold))}
+.closed{color:var(--muted);font-style:italic}
+.ach{align-items:start}
+.spots{white-space:nowrap;font-weight:600;color:var(--text)}.spots.full{color:var(--loss)}
 pre.disc{white-space:pre-wrap;background:#1e1f22;color:#dbdee1;border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid #2b2d31;max-height:360px;overflow:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#1b1530;font-weight:700;padding:10px 16px;border-radius:10px;z-index:20}
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:8px 0 20px;
@@ -186,8 +192,11 @@ tr.row.t-Bronze td{background:transparent}
   background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 30%,var(--panel)) 0,var(--panel) 75%)}
 .phead h2.pname{margin:0}.phead .tier{margin-left:0}
 .phead .prank{font:700 22px Inter;color:var(--gold);font-variant-numeric:tabular-nums}
-.ev.st-Legendary{border-left:4px solid #f2c14e;background:linear-gradient(100deg,rgba(242,193,78,.14),var(--panel) 55%)}
-.ev.st-Standard{border-left:4px solid #3fd0c9;background:linear-gradient(100deg,rgba(63,208,201,.12),var(--panel) 55%)}
+.ev.st-Legendary{--sc:#f2c14e;--sct:rgba(242,193,78,.14)}.ev.st-Standard{--sc:#3fd0c9;--sct:rgba(63,208,201,.12)}
+.ev.st-Legendary,.ev.st-Standard{border-left:4px solid var(--sc);border-right:4px solid var(--sc);
+  background:linear-gradient(90deg,var(--sct),var(--panel) 35%,var(--panel) 65%,var(--sct))}
+.storehero.st-Legendary,.storehero.st-Standard{border-left:4px solid var(--sc);border-right:4px solid var(--sc)}
+.storehero.st-Legendary{--sc:#f2c14e}.storehero.st-Standard{--sc:#3fd0c9}
 h4.tierhead{color:var(--muted)}
 details.ev.more{display:none}
 .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
@@ -207,7 +216,7 @@ details.ev .inner{padding:0 16px 14px}
 .delta{font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:640px){.rivals{gap:8px}.rival{padding:10px 12px;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
 .rival .rn{grid-column:1}.rival .rm{grid-column:1;grid-row:2;margin:0}.rival .rr{grid-column:2;grid-row:1/3;gap:8px}.rival .rr b{font-size:18px}.rival .wbar{grid-column:1/3;margin-top:6px}
-.lbbar>*{order:3}.lbbar>.chips:first-child{order:0}.lbbar #q{order:1;flex:1 1 100%}
+.lbbar>*{order:3}.lbbar>.chips:first-child,.sbar>select{order:0}.sbar>select{flex:1 1 100%}.lbbar #q{order:1;flex:1 1 100%}
 .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 10px}.stat .v{font-size:18px}.phead{padding:12px 14px}.phead .prank{font-size:19px}
 header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:17px}.pod.p1 .pe{font-size:21px}.pod .pr{font-size:10px}.pod .crownimg{width:34px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
@@ -251,7 +260,7 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   applyStyle(d.style || {}, cur);
   $('#title').textContent = d.title;
   const champs = d.events.filter(e => e.url).length;
-  $('#foot').innerHTML = `Updated ${esc(d.updated)} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
+  $('#foot').innerHTML = `Updated ${esc(lvTime(d.updated))} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
     Elo: everyone starts at ${d.settings.start}; K=${d.settings.k}; rating scale ${d.settings.scale}; ratings update after every match.
     Intentional draws and byes don't change ratings. Season Ranking restarts at ${d.settings.start} each set.<br>
     Results from Ravensburger Play Hub. Unofficial fan site, not affiliated with Disney or Ravensburger.`;
@@ -265,6 +274,9 @@ function route() {
   const [, page, arg] = (location.hash || '#/leaderboard').split('/');
   const tab = page === 'player' ? 'leaderboard' : page === 'store' ? 'results' : (page || 'leaderboard');
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  const names = { leaderboard: 'Leaderboard', season: 'Season Ranking', results: 'Store Legacy', upcoming: 'Upcoming Set Champs' };
+  const sub = page === 'player' ? nameOf(decodeURIComponent(arg)) : page === 'store' ? decodeURIComponent(arg) : names[tab];
+  document.title = (sub ? sub + ' · ' : '') + D.title;
   if (page === 'player') return player(decodeURIComponent(arg));
   if (page === 'season') { if (arg) state.season = decodeURIComponent(arg); return season(); }
   if (page === 'results') return results();
@@ -358,11 +370,11 @@ function eloChart(hist) {
   const base = H - (D.settings.start - lo) / (hi - lo) * H;
   const first = (evById[hist[0].e] || {}).date || '', last = (evById[hist[hist.length - 1].e] || {}).date || '';
   return `<div class="chartcard"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Elo over time">
-    <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c46a" stop-opacity=".35"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></linearGradient></defs>
+    <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
     ${base > 0 && base < H ? `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#2e2757" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}
     <polygon points="0,${H} ${line} ${W},${H}" fill="url(#ar)"/>
-    <polyline points="${line}" fill="none" stroke="#e9c46a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-    <circle cx="${xy[pk][0]}" cy="${xy[pk][1]}" r="4" fill="#f4d98b" vector-effect="non-scaling-stroke"/>
+    <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${xy[pk][0]}" cy="${xy[pk][1]}" r="4" fill="var(--gold2)" vector-effect="non-scaling-stroke"/>
   </svg><div class="axis"><span>${first}</span><span>Peak ${Math.max(...pts)} · dashed line = ${D.settings.start} start</span><span>${last}</span></div></div>`;
 }
 
@@ -404,7 +416,7 @@ function season() {
   const { ranked, shown } = filterRows(list, state.seasonMin, false);
   const nEv = D.events.filter(e => e.set === state.season).length;
   $('#app').innerHTML = `
-    <div class="bar"><select id="set">${D.sets.slice().reverse().map(s =>
+    <div class="bar lbbar sbar"><select id="set">${D.sets.slice().reverse().map(s =>
       `<option ${s === state.season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <span class="lbl">Min matches</span>${chips([1, 5, 10, 15, 20], state.seasonMin, 'seasonMin')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
@@ -439,7 +451,7 @@ function standingsTable(e) {
 
 function metaLine(e) {
   const bits = [e.date, esc(e.set), e.players ? e.players + ' players' : null,
-    e.url ? `<a href="${e.url}" target="_blank" rel="noopener" class="muted">Play Hub ↗</a>` : null].filter(Boolean);
+    e.url ? `<a href="${e.url}" target="_blank" rel="noopener" class="muted" style="white-space:nowrap">Play Hub ↗</a>` : null].filter(Boolean);
   return bits.join(' · ');
 }
 
@@ -467,6 +479,7 @@ function results() {
       return `${head}<div class="ev st-${st.tier.replace(' ', '')}">
         <h3>${st.tier === 'Legendary' ? LEGEND + ' ' : ''}<a class="storelink" href="#/store/${encodeURIComponent(st.name)}">${esc(st.name)} <span class="muted" style="font-size:13px">›</span></a></h3>
         <div class="meta">${metaLine(cur)}</div>
+        ${nextAt(st.name)}
         ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ''}
         ${cur.champion ? champLink(cur.champion, 'Reigning Champion') : ''}
         <div class="btns">
@@ -514,11 +527,11 @@ function store(name) {
   const rated = evs.filter(e => e.url).length;
   $('#app').innerHTML = `
     <a class="back" href="#/results">← Store Legacy</a>
-    <div class="storehero"><h2>${tier === 'Legendary' ? LEGEND + ' ' : ''}${esc(name)}</h2>
+    <div class="storehero st-${tier.replace(' ', '')}"><h2>${tier === 'Legendary' ? LEGEND + ' ' : ''}${esc(name)}</h2>
       <div class="pills"><span class="pill"><b>${tier === 'Below Standard' ? 'Other' : esc(tier)}</b> store</span>
       <span class="pill"><b>${evs.length}</b> Set Championships</span>
       <span class="pill"><b>${new Set(evs.map(e => e.champion && e.champion.name).filter(Boolean)).size}</b> different champions</span>
-      <span class="pill"><b>${Object.keys(rec).length}</b> players</span></div></div>
+      <span class="pill"><b>${Object.keys(rec).length}</b> players</span></div>${nextAt(name)}</div>
     <h4>Champions timeline</h4>
     <div class="tl">${evs.map((e, i) => `<div class="ti ${i === 0 ? 'cur' : ''}">
       <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b> · ${metaLine(e).replace(esc(e.set) + ' · ', '')}</div>
@@ -532,6 +545,12 @@ function store(name) {
       </tbody></table></div>` : '<div class="empty">Not enough matches yet.</div>'}`;
   bindTable();
   window.scrollTo(0, 0);
+}
+
+function lvTime(u) {
+  const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC$/.exec(u || '');
+  if (!m) return u;
+  return new Date(`${m[1]}T${m[2]}:00Z`).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (Las Vegas time)';
 }
 
 function seasonDefault(d, cur) {
@@ -560,6 +579,18 @@ function applyStyle(st, setName) {
 const TZ = 'America/Los_Angeles';
 const fmt = (iso, o) => new Date(iso).toLocaleString('en-US', { timeZone: TZ, ...o });
 const money = c => c == null ? '' : c === 0 ? 'Free' : '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+const dayKey = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+function nextAt(store) {
+  const e = (D.upcoming || []).filter(x => x.store === store).sort((a, b) => a.start.localeCompare(b.start))[0];
+  if (!e) return '';
+  const when = relDay(e.start) || fmt(e.start, { weekday: 'short', month: 'short', day: 'numeric' });
+  return `<a class="nextup" href="${esc(e.url)}" target="_blank" rel="noopener"><b>Next Set Champs:</b> ${when} · ${fmt(e.start, { hour: 'numeric', minute: '2-digit' })}</a>`;
+}
+
+function relDay(iso) {
+  const k = dayKey(iso), t = dayKey(Date.now()), tm = dayKey(Date.now() + 864e5);
+  return k === t ? 'Today' : k === tm ? 'Tomorrow' : '';
+}
 const spots = e => e.capacity ? `${e.registered || 0}/${e.capacity} signed up` : `${e.registered || 0} signed up`;
 
 function discordText(list) {
@@ -567,7 +598,8 @@ function discordText(list) {
   const lines = list.map(e => {
     const day = fmt(e.start, { weekday: 'short', month: 'short', day: 'numeric' });
     const time = fmt(e.start, { hour: 'numeric', minute: '2-digit' });
-    return `**${day}** · ${time} · **${e.store}** · ${money(e.cost)}\n<${e.url}>`;
+    const full = e.capacity && (e.registered || 0) >= e.capacity;
+    return `**${day}** · ${time} · **${e.store}** · ${money(e.cost)}${full ? ' · **FULL**' : ''}\n<${e.url}>`;
   });
   const parts = []; let cur = head;
   lines.forEach(l => { if ((cur + '\n\n' + l).length > 1900) { parts.push(cur); cur = l; } else cur += '\n\n' + l; });
@@ -594,12 +626,14 @@ function upcoming() {
     <div id="pv" style="display:none">${parts.map(t => `<pre class="disc">${esc(t)}</pre>`).join('')}</div>
     ${list.map(e => {
       const day = fmt(e.start, { weekday: 'long', month: 'long', day: 'numeric' });
-      const hdr = day !== lastDay ? `<div class="uday">${day}</div>` : ''; lastDay = day;
+      const rel = relDay(e.start);
+      const hdr = day !== lastDay ? `<div class="uday">${rel ? `<span class="rel">${rel}</span> ` : ''}${day}</div>` : ''; lastDay = day;
       const full = e.capacity && (e.registered || 0) >= e.capacity;
+      const closed = e.status === 'REGISTRATION_CLOSED';
       return `${hdr}<a class="ucard" href="${esc(e.url)}" target="_blank" rel="noopener">
         <div class="ucal"><div class="m">${fmt(e.start, { month: 'short' }).toUpperCase()}</div><div class="d">${fmt(e.start, { day: 'numeric' })}</div><div class="w">${fmt(e.start, { weekday: 'short' })}</div></div>
         <div class="uinfo"><h3>${esc(e.store)}</h3>
-          <div class="meta">${fmt(e.start, { hour: 'numeric', minute: '2-digit' })} · ${esc(e.set)} · ${money(e.cost)} · <span class="spots ${full ? 'full' : ''}">${full ? 'Full' : spots(e)}</span></div></div>
+          <div class="meta">${fmt(e.start, { hour: 'numeric', minute: '2-digit' })} · ${esc(e.set)} · ${money(e.cost)} · <span class="spots ${full ? 'full' : ''}">${full ? 'Full' : spots(e)}</span>${closed && !full ? ` · <span class="closed">Online sign-up closed</span>` : ''}</div></div>
         <span class="ugo">Play Hub ↗</span></a>`;
     }).join('')}`;
   document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => copy(parts[+b.dataset.part]));
