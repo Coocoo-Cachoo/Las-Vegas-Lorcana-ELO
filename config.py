@@ -31,7 +31,32 @@ SETS = [
     "Wilds Unknown",
     "Attack of the Vine!",
     "Hyperia City",
+    "Into the Inkdark",
 ]
+
+# Wide-release dates (YYYY-MM-DD). The site's "current set" (Season Ranking
+# default, banner and colors) switches on these dates.
+SET_RELEASES = {
+    "Attack of the Vine!": "2026-07-24",
+    "Hyperia City": "2026-10-23",
+    "Into the Inkdark": "2027-02-05",
+}
+
+# Banner art and colors for each set's season. A set with no entry keeps the
+# site's default purple-and-gold look. Colors: bg (page), panel (cards),
+# panel2, line (borders), accent (titles/highlights), accent2 (lighter accent),
+# muted (secondary text). "position" picks which part of the art stays in view.
+SET_STYLE = {
+    "Hyperia City": {
+        "banner": "https://i0.wp.com/disneylorcana.com/wp-content/uploads/2026/10/w-lYwZamQ4hQ_1920x1080-2-4.jpg?fit=1920%2C1080&ssl=1",
+        "position": "center 38%",
+        "colors": {
+            "bg": "#150b22", "panel": "#21123a", "panel2": "#2b1849", "line": "#3d2766",
+            "accent": "#ffb547", "accent2": "#ffd27e", "muted": "#b9a4d9", "text": "#f7efff",
+            "pop": "#ff5fa8",
+        },
+    },
+}
 
 # Events to always include or exclude by Play Hub event id, if the automatic
 # Set Championship detection ever gets one wrong.

@@ -15,7 +15,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif}
-body{background:radial-gradient(1200px 500px at 50% -200px,#2b1f63 0,transparent 70%),var(--bg);min-height:100vh}
+body{background:radial-gradient(1200px 500px at 50% -200px,color-mix(in srgb,var(--pop,#2b1f63) 28%,transparent) 0,transparent 70%),var(--bg);min-height:100vh}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
 header h1{font:700 clamp(22px,4.5vw,34px)/1.1 Cinzel,serif;letter-spacing:.04em;color:var(--gold);margin:8px 0 6px}
@@ -77,7 +77,45 @@ footer{margin-top:40px;color:var(--muted);font-size:12px;line-height:1.6}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .pill{font-size:12px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 .pill b{color:var(--text);font-weight:600}
-nav.tabs{position:sticky;top:0;z-index:5;background:rgba(13,11,31,.88);backdrop-filter:blur(8px)}
+nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+/* set banner */
+header.hero{position:relative;border-radius:18px;overflow:hidden;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:22px 24px 18px;border:1px solid var(--line);background:var(--panel) center/cover no-repeat;margin-top:4px}
+header.hero::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 70%,transparent) 34%,transparent 66%),
+             linear-gradient(0deg,color-mix(in srgb,var(--bg) 70%,transparent) 0,transparent 45%)}
+header.hero>*{position:relative}
+header.hero h1{color:var(--gold);text-shadow:0 2px 14px rgba(0,0,0,.55)}
+header.hero .brand p{color:var(--text);opacity:.85;max-width:420px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+header.hero .pill{background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(4px)}
+header.hero .setname{font:700 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--pop,var(--gold2));margin-bottom:2px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+/* rivals */
+.rivals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.rival{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.rival:hover{border-color:var(--gold)}
+.rival .rn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rival .rm{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.rival .rr{display:flex;justify-content:space-between;align-items:baseline}
+.rival .rr b{font-size:20px;font-variant-numeric:tabular-nums}
+.rival .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2)}
+.rival .tag.up{color:var(--win)}.rival .tag.down{color:var(--loss)}
+.wbar{height:6px;border-radius:3px;background:var(--loss);overflow:hidden;margin-top:8px;display:flex}
+.wbar i{background:var(--win)}.wbar u{background:var(--draw)}
+/* upcoming */
+.upbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.btn{font:600 14px Inter;border-radius:10px;padding:9px 14px;border:1px solid var(--gold);background:var(--gold);color:#1b1530;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold)}
+.uday{font:700 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.ucard{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ucal{flex:none;width:56px;text-align:center;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel2)}
+.ucal .m{font:700 10px Inter;letter-spacing:.08em;background:var(--gold);color:#1b1530;padding:2px 0}
+.ucal .d{font:700 22px Inter;padding:2px 0 0}.ucal .w{font-size:10px;color:var(--muted);padding-bottom:3px}
+.uinfo{flex:1;min-width:0}.uinfo h3{margin:0 0 2px;font-size:16px}
+.uinfo .meta{font-size:13px;color:var(--muted)}
+.ugo{flex:none;font-weight:600;color:var(--gold);font-size:13px}
+.spots{font-weight:600;color:var(--text)}.spots.full{color:var(--loss)}
+pre.disc{white-space:pre-wrap;background:#1e1f22;color:#dbdee1;border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid #2b2d31;max-height:360px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#1b1530;font-weight:700;padding:10px 16px;border-radius:10px;z-index:20}
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:8px 0 20px;
   padding:22px 14px 0;border-radius:18px;border:1px solid var(--line);overflow:hidden;
   background:radial-gradient(420px 220px at 50% 0,rgba(233,196,106,.18),transparent 70%),linear-gradient(180deg,#1a1538,var(--panel))}
@@ -145,13 +183,14 @@ details.ev .inner{padding:0 16px 14px}
 .place{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:var(--panel2);border:1px solid var(--line)}
 .place.first{background:#e9c46a;color:#1b1530;border-color:#e9c46a}
 .delta{font-weight:700;font-variant-numeric:tabular-nums}
-@media (max-width:640px){.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:17px}.pod.p1 .pe{font-size:21px}.pod .pr{font-size:10px}.pod .crownimg{width:34px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
+@media (max-width:640px){header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:17px}.pod.p1 .pe{font-size:21px}.pod .pr{font-size:10px}.pod .crownimg{width:34px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header id="hero">
+    <div class="setname" id="setname"></div>
     <div class="brand"><img src="crown.png" alt=""><div>
       <h1 id="title">Las Vegas Lorcana Elo</h1>
       <p>Community leaderboard tracking Disney Lorcana Set Championship results across the Las Vegas area.</p>
@@ -162,6 +201,7 @@ details.ev .inner{padding:0 16px 14px}
     <a href="#/leaderboard" data-tab="leaderboard">Leaderboard</a>
     <a href="#/season" data-tab="season">Season<span class="long"> Ranking</span></a>
     <a href="#/results" data-tab="results">Store<span class="long"> Legacy</span></a>
+    <a href="#/upcoming" data-tab="upcoming">Upcoming</a>
   </nav>
   <main id="app"><div class="empty">Loading…</div></main>
   <footer id="foot"></footer>
@@ -181,11 +221,13 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   d.events.forEach(e => evById[e.id] = e);
   d.leaderboard.forEach((p, i) => rankById[p.id] = i + 1);
   state.seasonMin = d.settings.season_min;
-  state.season = d.sets[d.sets.length - 1];
+  const cur = d.current_set || d.sets[d.sets.length - 1];
+  state.season = cur;
+  applyStyle(d.style || {}, cur);
   $('#title').textContent = d.title;
   const champs = d.events.filter(e => e.url).length;
   $('#pills').innerHTML = [[champs, 'Set Championships'], [d.leaderboard.length, 'players'],
-    [new Set(d.events.map(e => e.store)).size, 'stores'], [esc(d.sets[d.sets.length - 1]), 'current set']]
+    [new Set(d.events.map(e => e.store)).size, 'stores'], [esc(cur), 'current set']]
     .map(([v, k]) => `<span class="pill"><b>${v}</b> ${k}</span>`).join('');
   $('#foot').innerHTML = `Updated ${esc(d.updated)} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
     Elo: everyone starts at ${d.settings.start}; K=${d.settings.k}; rating scale ${d.settings.scale}; ratings update after every match.
@@ -205,6 +247,7 @@ function route() {
   if (page === 'season') { if (arg) state.season = decodeURIComponent(arg); return season(); }
   if (page === 'results') return results();
   if (page === 'store') return store(decodeURIComponent(arg));
+  if (page === 'upcoming') return upcoming();
   leaderboard();
   window.scrollTo(0, 0);
 }
@@ -344,7 +387,8 @@ function season() {
       <span class="lbl">Min matches</span>${chips([1, 5, 10, 15, 20], state.seasonMin, 'seasonMin')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${esc(state.season)} season · ${nEv} Set Championships · ${ranked.length} of ${list.length} players ranked. Everyone starts the set at ${D.settings.start}.</p>
-    ${podium(ranked)}${rankTable(shown, { set: state.season })}`;
+    ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) :
+      `<div class="empty">No ${esc(state.season)} Set Championships have been played yet.${(D.upcoming || []).length ? ` <a href="#/upcoming" style="color:var(--gold)">See upcoming Set Champs →</a>` : ''}</div>`}`;
   $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
   bindControls(season);
 }
@@ -468,6 +512,88 @@ function store(name) {
   window.scrollTo(0, 0);
 }
 
+function applyStyle(st, setName) {
+  const c = st.colors || {}, r = document.documentElement.style;
+  const map = { bg: '--bg', panel: '--panel', panel2: '--panel2', line: '--line', text: '--text', muted: '--muted', accent: '--gold', accent2: '--gold2', pop: '--pop' };
+  Object.entries(map).forEach(([k, v]) => { if (c[k]) r.setProperty(v, c[k]); });
+  if (st.banner) {
+    const h = $('#hero'); h.classList.add('hero');
+    h.style.backgroundImage = `url("${st.banner}")`;
+    h.style.backgroundPosition = st.position || 'center';
+    $('#setname').textContent = setName + ' Season';
+    document.querySelector('.brand img').style.display = 'none';
+  }
+}
+
+const TZ = 'America/Los_Angeles';
+const fmt = (iso, o) => new Date(iso).toLocaleString('en-US', { timeZone: TZ, ...o });
+const money = c => c == null ? '' : c === 0 ? 'Free' : '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+const spots = e => e.capacity ? `${e.registered || 0}/${e.capacity} signed up` : `${e.registered || 0} signed up`;
+
+function discordText(list) {
+  const head = `**🏆 Upcoming Lorcana Set Championships · Las Vegas**`;
+  const lines = list.map(e => {
+    const day = fmt(e.start, { weekday: 'short', month: 'short', day: 'numeric' });
+    const time = fmt(e.start, { hour: 'numeric', minute: '2-digit' });
+    return `**${day}** · ${time} · **${e.store}** · ${money(e.cost)}\n<${e.url}>`;
+  });
+  const parts = []; let cur = head;
+  lines.forEach(l => { if ((cur + '\n\n' + l).length > 1900) { parts.push(cur); cur = l; } else cur += '\n\n' + l; });
+  parts.push(cur);
+  return parts;
+}
+
+function copy(text) {
+  const done = () => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = 'Copied! Paste it into Discord'; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
+  else fallback();
+  function fallback() { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
+}
+
+function upcoming() {
+  const list = (D.upcoming || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+  if (!list.length) { $('#app').innerHTML = '<div class="empty">No upcoming Set Championships are listed on Play Hub yet. Check back soon.</div>'; return; }
+  const parts = discordText(list);
+  let lastDay = '';
+  $('#app').innerHTML = `
+    <div class="upbar">${parts.map((_, i) => `<button class="btn" data-part="${i}">📋 Copy for Discord${parts.length > 1 ? ` (${i + 1}/${parts.length})` : ''}</button>`).join('')}
+      <button class="btn ghost" id="prev">Preview</button></div>
+    <p class="count">${list.length} upcoming Set Championships in the Las Vegas area · times in Las Vegas time · from Play Hub</p>
+    <div id="pv" style="display:none">${parts.map(t => `<pre class="disc">${esc(t)}</pre>`).join('')}</div>
+    ${list.map(e => {
+      const day = fmt(e.start, { weekday: 'long', month: 'long', day: 'numeric' });
+      const hdr = day !== lastDay ? `<div class="uday">${day}</div>` : ''; lastDay = day;
+      const full = e.capacity && (e.registered || 0) >= e.capacity;
+      return `${hdr}<a class="ucard" href="${esc(e.url)}" target="_blank" rel="noopener">
+        <div class="ucal"><div class="m">${fmt(e.start, { month: 'short' }).toUpperCase()}</div><div class="d">${fmt(e.start, { day: 'numeric' })}</div><div class="w">${fmt(e.start, { weekday: 'short' })}</div></div>
+        <div class="uinfo"><h3>${esc(e.store)}</h3>
+          <div class="meta">${fmt(e.start, { hour: 'numeric', minute: '2-digit' })} · ${esc(e.set)} · ${money(e.cost)} · <span class="spots ${full ? 'full' : ''}">${full ? 'Full' : spots(e)}</span></div></div>
+        <span class="ugo">Play Hub ↗</span></a>`;
+    }).join('')}`;
+  document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => copy(parts[+b.dataset.part]));
+  $('#prev').onclick = () => { const v = $('#pv'); v.style.display = v.style.display === 'none' ? 'block' : 'none'; };
+  window.scrollTo(0, 0);
+}
+
+function rivals(id) {
+  const m = {};
+  (D.history[id] || []).forEach(h => h.rounds.forEach(r => {
+    if (r[3] === 'ID') return;
+    const o = m[r[1]] = m[r[1]] || { id: r[1], w: 0, l: 0, d: 0 };
+    o[r[3] === 'W' ? 'w' : r[3] === 'L' ? 'l' : 'd']++;
+  }));
+  const top = Object.values(m).map(o => ({ ...o, n: o.w + o.l + o.d })).filter(o => o.n >= 2)
+    .sort((a, b) => b.n - a.n || (b.w + b.l) - (a.w + a.l)).slice(0, 3);
+  if (!top.length) return '';
+  return `<h4>Rivals</h4><div class="rivals">${top.map(o => {
+    const tag = o.w > o.l ? `<span class="tag up">Leads</span>` : o.w < o.l ? `<span class="tag down">Trails</span>` : `<span class="tag">Even</span>`;
+    return `<div class="rival" data-r="${o.id}"><div class="rn">${esc(nameOf(o.id))}</div>
+      <div class="rm">${o.n} matches played</div>
+      <div class="rr"><b>${o.w}-${o.l}${o.d ? '-' + o.d : ''}</b>${tag}</div>
+      <div class="wbar"><i style="width:${o.w / o.n * 100}%"></i><u style="width:${o.d / o.n * 100}%"></u></div></div>`;
+  }).join('')}</div>`;
+}
+
 function nameOf(id) {
   const p = D.leaderboard.find(x => String(x.id) === String(id));
   return p ? p.name : 'Player ' + id;
@@ -490,7 +616,8 @@ function player(id) {
     ${achievements(p)}
     <h4>Elo over time</h4>
     ${eloChart(D.history[id] || [])}
-    <h4>Head-to-head</h4>
+    ${rivals(id)}
+    <h4 id="h2hh">Head-to-head</h4>
     <div class="bar"><select id="opp"><option value="">Choose an opponent…</option>
       ${Object.entries(opps).sort((a, b) => a[1].localeCompare(b[1])).map(([oid, n]) => `<option value="${oid}">${esc(n)}</option>`).join('')}
     </select></div><div id="h2h" class="h2h"></div>
@@ -522,6 +649,10 @@ function player(id) {
       ${rows.map(x => `<tr><td>${x.e.date || ''}</td><td>${esc(x.e.store || '')}</td><td>${x.r[0]}</td>
         <td class="${x.r[3]}">${x.r[3]} ${x.r[4]}-${x.r[5]}</td></tr>`).join('')}</tbody></table></div>`;
   };
+  document.querySelectorAll('.rival').forEach(c => c.onclick = () => {
+    const sel = $('#opp'); sel.value = c.dataset.r; sel.onchange({ target: sel });
+    $('#h2hh').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   bindTable();
   window.scrollTo(0, 0);
 }

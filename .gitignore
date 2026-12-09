@@ -1,2 +1,4 @@
 __pycache__/
 site/data.json
+data/upcoming.json
+site/banner.jpg
