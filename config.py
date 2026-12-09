@@ -44,4 +44,15 @@ EXCLUDE_STORES = {
     3528: "My Trading Card Store",
 }
 
+# Results shown on the Store Legacy tab but NOT counted toward Elo, for
+# Set Championships that can't be found on Play Hub (e.g. set to private).
+MANUAL_RESULTS = [
+    {
+        "store": "Maximum Comics Northwest",
+        "set": "Fabled",
+        "champion": "real.kody.manabe",
+        "note": "Play Hub link could not be located. Tournament not counted toward Elo.",
+    },
+]
+
 SITE_TITLE = "Las Vegas Lorcana Elo"

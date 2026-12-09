@@ -50,7 +50,11 @@ tr.row:hover td{background:#211b45}
 .ev h3{margin:0 0 2px;font-size:15px}
 .ev .meta{color:var(--muted);font-size:13px}
 .champ{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--panel2);border-radius:10px}
-.crown{font-size:20px}
+.crown{width:34px;height:auto;flex:none}
+.btns{display:flex;gap:18px}
+.note{color:var(--muted);font-size:13px;font-style:italic;margin:8px 0 0}
+tr.leg{cursor:pointer}
+tr.leg:hover td{background:#211b45}
 .champ .who{font-weight:700;color:var(--gold2)}
 .toggle{background:none;border:0;color:var(--gold);font:600 13px Inter;cursor:pointer;padding:8px 0 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0 18px}
@@ -76,7 +80,7 @@ footer{margin-top:40px;color:var(--muted);font-size:12px;line-height:1.6}
   <nav class="tabs" id="tabs">
     <a href="#/leaderboard" data-tab="leaderboard">Leaderboard</a>
     <a href="#/season" data-tab="season">Season<span class="long"> Ranking</span></a>
-    <a href="#/results" data-tab="results"><span class="long">Tournament </span>Results</a>
+    <a href="#/results" data-tab="results">Store<span class="long"> Legacy</span></a>
   </nav>
   <main id="app"><div class="empty">Loading…</div></main>
   <footer id="foot"></footer>
@@ -98,7 +102,7 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   state.seasonMin = d.settings.season_min;
   state.season = d.sets[d.sets.length - 1];
   $('#title').textContent = d.title;
-  $('#foot').innerHTML = `Updated ${esc(d.updated)} · ${d.events.length} Set Championships · ${d.leaderboard.length} players.<br>
+  $('#foot').innerHTML = `Updated ${esc(d.updated)} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
     Elo: everyone starts at ${d.settings.start}; K=${d.settings.k}; rating scale ${d.settings.scale}; ratings update after every match.
     Intentional draws and byes don't change ratings. Season Ranking restarts at ${d.settings.start} each set.<br>
     Results from Ravensburger Play Hub. Unofficial fan site, not affiliated with Disney or Ravensburger.`;
@@ -188,32 +192,69 @@ function bindControls(redraw) {
   bindTable();
 }
 
+function setIdx(s) { const i = D.sets.indexOf(s); return i < 0 ? -1 : i; }
+function byNewest(a, b) { return setIdx(b.set) - setIdx(a.set) || String(b.date || '').localeCompare(String(a.date || '')); }
+
+function standingsTable(e) {
+  if (!e.standings.length) return `<p class="note">${esc(e.note || 'No standings recorded on Play Hub.')}</p>`;
+  return `<div class="card scroll" style="margin-top:8px"><table>
+    <thead><tr><th>Place</th><th>Player</th><th>Record</th></tr></thead><tbody>
+    ${e.standings.map(s => `<tr class="row" data-p="${s.id}"><td class="rank">#${s.rank}</td><td class="name">${esc(s.name)}</td><td>${esc(s.rec || '')}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function metaLine(e) {
+  const bits = [e.date, esc(e.set), e.players ? e.players + ' players' : null,
+    e.url ? `<a href="${e.url}" target="_blank" rel="noopener" class="muted">Play Hub ↗</a>` : null].filter(Boolean);
+  return bits.join(' · ');
+}
+
+function champLink(c, label) {
+  const inner = `<img class="crown" src="crown.png" alt="">
+    <div><div class="who">${esc(c.name)}</div><div class="muted" style="font-size:13px">${label}${c.rec ? ' · ' + esc(c.rec) : ''}</div></div>`;
+  return c.id ? `<a class="champ" href="#/player/${c.id}">${inner}</a>` : `<div class="champ">${inner}</div>`;
+}
+
 function results() {
-  const sets = ['All', ...D.sets.slice().reverse()];
-  const evs = D.events.filter(e => state.resSet === 'All' || e.set === state.resSet);
+  const stores = {};
+  D.events.forEach(e => (stores[e.store] = stores[e.store] || []).push(e));
+  const list = Object.entries(stores).map(([name, evs]) => ({ name, evs: evs.sort(byNewest) }))
+    .sort((a, b) => byNewest(a.evs[0], b.evs[0]) || a.name.localeCompare(b.name));
   $('#app').innerHTML = `
-    <div class="bar"><select id="rset">${sets.map(s => `<option ${s === state.resSet ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
-    <span class="count" style="margin:0">${evs.length} Set Championships</span></div>
-    <div class="events">${evs.map(e => `
-      <div class="ev">
-        <h3>${esc(e.store)}</h3>
-        <div class="meta">${e.date} · ${esc(e.set)} · ${e.players} players · <a href="${e.url}" target="_blank" rel="noopener" class="muted">Play Hub ↗</a></div>
-        ${e.champion ? `<a class="champ" href="#/player/${e.champion.id}"><span class="crown">👑</span>
-          <div><div class="who">${esc(e.champion.name)}</div><div class="muted" style="font-size:13px">Champion · ${esc(e.champion.rec || '')}</div></div></a>` : ''}
-        <button class="toggle" data-e="${e.id}">Show standings ▾</button>
-        <div id="st-${e.id}" hidden></div>
-      </div>`).join('')}</div>`;
-  $('#rset').onchange = ev => { state.resSet = ev.target.value; results(); };
+    <p class="count">${list.length} stores · ${D.events.length} Set Championships</p>
+    <div class="events">${list.map((st, si) => {
+      const cur = st.evs[0];
+      return `<div class="ev">
+        <h3>${esc(st.name)}</h3>
+        <div class="meta">${metaLine(cur)}</div>
+        ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ''}
+        ${cur.champion ? champLink(cur.champion, 'Reigning Champion') : ''}
+        <div class="btns">
+          ${cur.standings.length ? `<button class="toggle" data-box="cur-${si}" data-label="standings">Show standings ▾</button>` : ''}
+          <button class="toggle" data-box="leg-${si}" data-label="Legacy">Legacy ▾</button>
+        </div>
+        <div id="cur-${si}" hidden>${cur.standings.length ? standingsTable(cur) : ''}</div>
+        <div id="leg-${si}" hidden>
+          <div class="card scroll" style="margin-top:8px"><table>
+            <thead><tr><th>Set</th><th class="num">Players</th><th>Champion &amp; Score</th></tr></thead><tbody>
+            ${st.evs.map((e, ei) => `<tr class="leg" data-box="ls-${si}-${ei}">
+              <td>${esc(e.set)}${e.date ? `<div class="muted" style="font-size:12px">${e.date}</div>` : ''}</td>
+              <td class="num">${e.players ?? '–'}</td>
+              <td><span class="name">${e.champion ? esc(e.champion.name) : '–'}</span>${e.champion && e.champion.rec ? ` <span class="muted">${esc(e.champion.rec)}</span>` : ''}
+                <span class="muted" style="font-size:12px"> ▾</span></td></tr>
+              <tr id="ls-${si}-${ei}" hidden><td colspan="3" style="white-space:normal">
+                <div class="meta">${metaLine(e)}</div>${standingsTable(e)}</td></tr>`).join('')}
+            </tbody></table></div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
   document.querySelectorAll('.toggle').forEach(b => b.onclick = () => {
-    const box = $('#st-' + b.dataset.e), e = evById[b.dataset.e];
-    if (box.hidden && !box.innerHTML) box.innerHTML = `<div class="card scroll" style="margin-top:8px"><table>
-      <thead><tr><th>Place</th><th>Player</th><th>Record</th></tr></thead><tbody>
-      ${e.standings.map(s => `<tr class="row" data-p="${s.id}"><td class="rank">#${s.rank}</td><td class="name">${esc(s.name)}</td><td>${esc(s.rec || '')}</td></tr>`).join('')}
-      </tbody></table></div>`;
-    box.hidden = !box.hidden;
-    b.textContent = box.hidden ? 'Show standings ▾' : 'Hide standings ▴';
-    bindTable();
+    const box = $('#' + b.dataset.box); box.hidden = !box.hidden;
+    const l = b.dataset.label;
+    b.textContent = l === 'Legacy' ? (box.hidden ? 'Legacy ▾' : 'Legacy ▴') : (box.hidden ? 'Show standings ▾' : 'Hide standings ▴');
   });
+  document.querySelectorAll('tr.leg').forEach(tr => tr.onclick = () => { const r = $('#' + tr.dataset.box); r.hidden = !r.hidden; });
+  bindTable();
 }
 
 function nameOf(id) {

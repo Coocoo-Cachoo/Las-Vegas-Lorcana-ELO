@@ -169,6 +169,25 @@ def main():
             "standings": st,
         })
 
+    # Placeholders for SCs missing from Play Hub (shown, not rated).
+    by_name = {}
+    for p in overall.table(names):
+        by_name.setdefault(p["name"].lower(), p["id"])
+    for i, m in enumerate(config.MANUAL_RESULTS):
+        cid = by_name.get(m["champion"].lower())
+        results.append({
+            "id": f"manual-{i}",
+            "name": f"{m['set']} Set Championship",
+            "date": m.get("date"),
+            "set": m["set"],
+            "store": m["store"],
+            "players": m.get("players"),
+            "url": None,
+            "note": m.get("note"),
+            "champion": {"id": cid, "name": m["champion"], "rank": 1, "rec": m.get("record")},
+            "standings": [],
+        })
+
     data = {
         "title": config.SITE_TITLE,
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
