@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Las Vegas Lorcana Elo</title>
 <meta name="description" content="Community Elo leaderboard for Las Vegas Disney Lorcana Set Championships.">
+<meta name="theme-color" content="#ffb547">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Las Vegas Lorcana Elo">
+<meta property="og:title" content="Las Vegas Lorcana Elo">
+<meta property="og:description" content="Community Elo leaderboard for Las Vegas Disney Lorcana Set Championships.">
+<meta property="og:url" content="https://coocoo-cachoo.github.io/Las-Vegas-Lorcana-ELO/">
+<meta property="og:image" content="https://coocoo-cachoo.github.io/Las-Vegas-Lorcana-ELO/banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -168,6 +176,15 @@ h3 a.storelink:hover{color:var(--gold)}
 .tier.Gold{background:linear-gradient(135deg,#f7dc8a,#c9952b)}.tier.Silver{background:linear-gradient(135deg,#dde1ec,#8d94ad)}
 .tier.Bronze{background:linear-gradient(135deg,#efb183,#9a5a2c)}
 .mrow .me .tier{margin:3px 0 0}
+.t-Diamond{--tc:#6fd3ff}.t-Platinum{--tc:#d4dbee}.t-Gold{--tc:#f2c14e}.t-Silver{--tc:#a3abc4}.t-Bronze{--tc:#c8834e}
+.mrow[class*=t-]{border-left:4px solid var(--tc);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 16%,transparent),transparent 70%)}
+.mrow.t-Bronze{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 7%,transparent),transparent 60%)}
+tr.row[class*=t-] td{background:color-mix(in srgb,var(--tc) 7%,transparent)}
+tr.row[class*=t-] td:first-child{box-shadow:inset 4px 0 0 var(--tc)}
+tr.row.t-Bronze td{background:transparent}
+.tierhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:14px;padding:14px 16px;margin:4px 0 12px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 30%,var(--panel)) 0,var(--panel) 75%)}
+.tierhead h2.pname{margin:0}.tierhead .tier{margin-left:0}
 .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
 .chartcard svg{display:block;width:100%;height:180px}
 .chartcard .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
@@ -195,7 +212,6 @@ details.ev .inner{padding:0 16px 14px}
       <h1 id="title">Las Vegas Lorcana Elo</h1>
       <p>Community leaderboard tracking Disney Lorcana Set Championship results across the Las Vegas area.</p>
     </div></div>
-    <div class="pills" id="pills"></div>
   </header>
   <nav class="tabs" id="tabs">
     <a href="#/leaderboard" data-tab="leaderboard">Leaderboard</a>
@@ -226,9 +242,6 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   applyStyle(d.style || {}, cur);
   $('#title').textContent = d.title;
   const champs = d.events.filter(e => e.url).length;
-  $('#pills').innerHTML = [[champs, 'Set Championships'], [d.leaderboard.length, 'players'],
-    [new Set(d.events.map(e => e.store)).size, 'stores'], [esc(cur), 'current set']]
-    .map(([v, k]) => `<span class="pill"><b>${v}</b> ${k}</span>`).join('');
   $('#foot').innerHTML = `Updated ${esc(d.updated)} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
     Elo: everyone starts at ${d.settings.start}; K=${d.settings.k}; rating scale ${d.settings.scale}; ratings update after every match.
     Intentional draws and byes don't change ratings. Season Ranking restarts at ${d.settings.start} each set.<br>
@@ -259,20 +272,20 @@ function chips(values, current, key) {
 
 function rankTable(rows, opts = {}) {
   if (!rows.length) return '<div class="empty">No players match.</div>';
-  const mob = `<div class="card mlist">${rows.map(p => `<div class="mrow" data-p="${p.id}">
+  const mob = `<div class="card mlist">${rows.map(p => `<div class="mrow t-${tierOfElo(p.elo)}" data-p="${p.id}">
     <span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span>
     <div class="mid"><div class="mn">${esc(p.name)}</div><div class="ms">${p.w}-${p.l}-${p.d} · ${pct(p.mw)} · ${p.events} events</div></div>
     <div class="me"><b>${p.elo}</b>${tierBadge(p.elo)}</div></div>`).join('')}</div>`;
   return mob + `<div class="card scroll desk-only"><table>
     <thead><tr><th>Rank</th><th class="num">Elo</th><th>Player</th><th>Record</th>
     <th class="num">MW%</th><th class="num hide-sm">GW%</th><th class="num hide-sm">Events</th><th class="num hide-sm">Peak</th></tr></thead>
-    <tbody>${rows.map(p => `<tr class="row" data-p="${p.id}">
+    <tbody>${rows.map(p => `<tr class="row t-${tierOfElo(p.elo)}" data-p="${p.id}">
       <td class="rank"><span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span></td><td class="num elo">${p.elo}</td><td class="name">${esc(p.name)}${tierBadge(p.elo)}</td>
       <td>${p.w}-${p.l}-${p.d}</td><td class="num">${pct(p.mw)}</td><td class="num hide-sm">${pct(p.gw)}</td>
       <td class="num hide-sm">${p.events}</td><td class="num hide-sm">${p.peak}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-function tierOfElo(e) { return e >= 1800 ? 'Diamond' : e >= 1700 ? 'Platinum' : e >= 1600 ? 'Gold' : e >= 1500 ? 'Silver' : 'Bronze'; }
+function tierOfElo(e) { return e >= 1900 ? 'Diamond' : e >= 1800 ? 'Platinum' : e >= 1700 ? 'Gold' : e >= 1600 ? 'Silver' : 'Bronze'; }
 function tierBadge(e) { const t = tierOfElo(e); return `<span class="tier ${t}" title="${t} tier">${t}</span>`; }
 
 function initials(n) {
@@ -607,7 +620,7 @@ function player(id) {
   hist.forEach(h => h.rounds.forEach(r => opps[r[1]] = nameOf(r[1])));
   $('#app').innerHTML = `
     <a class="back" href="#/leaderboard">← Leaderboard</a>
-    <h2 class="pname">${esc(p.name)} ${tierBadge(p.elo)}</h2>
+    <div class="tierhead t-${tierOfElo(p.elo)}"><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}</div>
     <div class="stats">
       ${[['Rank', '#' + (currentRanks()[p.id] || rankById[p.id])], ['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>

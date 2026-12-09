@@ -2,7 +2,7 @@ name: Update Elo
 
 on:
   schedule:
-    - cron: "17 13 * * 1"   # Mondays ~5-6am Las Vegas time
+    - cron: "45 6 * * *"    # daily, ~10:45pm (winter) / 11:45pm (summer) Las Vegas time
   workflow_dispatch: {}      # "Run workflow" button
   push:
     branches: [main]

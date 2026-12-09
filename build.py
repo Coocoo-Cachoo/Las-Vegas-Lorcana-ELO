@@ -148,6 +148,9 @@ def set_style(name):
             style["banner"] = "banner.jpg"
         except Exception as err:  # noqa: BLE001
             print(f"  banner download failed, linking it instead: {err}")
+            if not os.path.exists(dest):
+                import shutil
+                shutil.copy(os.path.join(HERE, "site", "crown.png"), dest)  # link-preview fallback
     return style
 
 
