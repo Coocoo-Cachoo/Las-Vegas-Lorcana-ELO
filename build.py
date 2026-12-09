@@ -231,6 +231,7 @@ def main():
         with open(tiers_path) as f:
             for v in json.load(f)["stores"].values():
                 store_tiers[v["name"]] = v["tier"]
+    store_tiers.update(getattr(config, "STORE_TIER_OVERRIDES", {}))
 
     data = {
         "title": config.SITE_TITLE,
