@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
@@ -34,6 +35,13 @@ def get(url, tries=4):
                 data = json.load(r)
             time.sleep(0.25)  # be polite
             return data
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None  # missing round/page: treat as empty
+            if attempt == tries - 1:
+                raise
+            print(f"  retry {attempt + 1} for {url}: {e}", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
         except Exception as e:  # noqa: BLE001
             if attempt == tries - 1:
                 raise
@@ -48,6 +56,10 @@ def get_all(url):
     page = 1
     while True:
         data = get(f"{url}{sep}page={page}")
+        if data is None:
+            if page == 1:
+                print(f"  note: not found, skipped: {url}", file=sys.stderr)
+            return out
         out.extend(data.get("results", []))
         if not data.get("next"):
             return out
@@ -199,12 +211,21 @@ def main():
     print(f"{len(events)} past events, {len(scs)} finished Set Championships")
 
     new = 0
+    failed = 0
     for e in scs:
         path = os.path.join(EVENT_DIR, f"{e['id']}.json")
         if os.path.exists(path):
             continue
         print(f"  fetching {e['start_datetime'][:10]} {e['name']} ({(e.get('store') or {}).get('name')})")
-        data = fetch_event(e)
+        try:
+            data = fetch_event(e)
+        except Exception as err:  # noqa: BLE001
+            print(f"  ERROR on event {e['id']}, will retry next run: {err}", file=sys.stderr)
+            failed += 1
+            continue
+        if not any(r["matches"] for r in data["rounds"]):
+            print(f"  skipped event {e['id']}: no matches recorded", file=sys.stderr)
+            continue
         with open(path, "w") as f:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         new += 1
@@ -212,7 +233,7 @@ def main():
     index = [{"id": e["id"], "start": e["start_datetime"], "set": e["_set"]} for e in scs]
     with open(INDEX_PATH, "w") as f:
         json.dump(index, f, indent=1)
-    print(f"Done: {new} new event(s) saved.")
+    print(f"Done: {new} new event(s) saved, {failed} failed.")
 
 
 if __name__ == "__main__":
