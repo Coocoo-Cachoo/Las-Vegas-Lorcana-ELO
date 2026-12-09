@@ -97,6 +97,16 @@ nav.tabs{position:sticky;top:0;z-index:5;background:rgba(13,11,31,.88);backdrop-
   background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
 .pod.p1 .step{height:96px;font-size:40px}.pod.p2 .step{height:68px}.pod.p3 .step{height:50px}
 .mlist{display:none}
+.storehero{border:1px solid var(--line);border-radius:18px;padding:22px 20px;margin:4px 0 6px;
+  background:radial-gradient(500px 200px at 0 0,rgba(233,196,106,.16),transparent 70%),linear-gradient(180deg,#1a1538,var(--panel))}
+.storehero h2{font:700 clamp(22px,4vw,30px) Cinzel,serif;margin:0 0 8px;color:var(--gold)}
+.storehero .pills{margin-top:0}
+.tl{position:relative;margin-left:8px;padding-left:22px;border-left:2px solid var(--line)}
+.tl .ti{position:relative;margin-bottom:12px}
+.tl .ti::before{content:'';position:absolute;left:-30px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--panel2);border:2px solid var(--gold)}
+.tl .ti.cur::before{background:var(--gold);box-shadow:0 0 0 4px rgba(233,196,106,.2)}
+.tl .ti .champ{margin-top:0}
+h3 a.storelink:hover{color:var(--gold)}
 .mrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}
 .mrow:first-child{border-top:0}
 .mrow .rb{flex:none;font-weight:700;color:var(--gold)}
@@ -115,9 +125,11 @@ nav.tabs{position:sticky;top:0;z-index:5;background:rgba(13,11,31,.88);backdrop-
 .badge .bt{font-weight:700;font-size:14px}.badge .bs{font-size:12px;color:var(--muted)}
 .rb{display:inline-block;min-width:34px;text-align:center;border-radius:7px;padding:1px 6px}
 .rb.r1{background:#e9c46a;color:#1b1530}.rb.r2{background:#c9cde0;color:#1b1530}.rb.r3{background:#d08b55;color:#1b1530}
-.form{display:inline-flex;gap:3px;vertical-align:middle}
-.form i{width:8px;height:8px;border-radius:2px;background:var(--draw);opacity:.55}
-.form i.W{background:var(--win);opacity:1}.form i.L{background:var(--loss);opacity:1}
+.tier{display:inline-block;font:700 10px Inter;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:6px;color:#1b1530}
+.tier.Diamond{background:linear-gradient(135deg,#bff3ff,#6fc3ff)}.tier.Platinum{background:linear-gradient(135deg,#eef0f7,#a9b0c8)}
+.tier.Gold{background:linear-gradient(135deg,#f7dc8a,#c9952b)}.tier.Silver{background:linear-gradient(135deg,#dde1ec,#8d94ad)}
+.tier.Bronze{background:linear-gradient(135deg,#efb183,#9a5a2c)}
+.mrow .me .tier{margin:3px 0 0}
 .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
 .chartcard svg{display:block;width:100%;height:180px}
 .chartcard .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
@@ -187,11 +199,12 @@ window.addEventListener('hashchange', route);
 function route() {
   if (!D) return;
   const [, page, arg] = (location.hash || '#/leaderboard').split('/');
-  const tab = page === 'player' ? 'leaderboard' : (page || 'leaderboard');
+  const tab = page === 'player' ? 'leaderboard' : page === 'store' ? 'results' : (page || 'leaderboard');
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   if (page === 'player') return player(decodeURIComponent(arg));
   if (page === 'season') { if (arg) state.season = decodeURIComponent(arg); return season(); }
   if (page === 'results') return results();
+  if (page === 'store') return store(decodeURIComponent(arg));
   leaderboard();
   window.scrollTo(0, 0);
 }
@@ -206,21 +219,18 @@ function rankTable(rows, opts = {}) {
   const mob = `<div class="card mlist">${rows.map(p => `<div class="mrow" data-p="${p.id}">
     <span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span>
     <div class="mid"><div class="mn">${esc(p.name)}</div><div class="ms">${p.w}-${p.l}-${p.d} · ${pct(p.mw)} · ${p.events} events</div></div>
-    <div class="me"><b>${p.elo}</b>${formDots(p.id, opts.set)}</div></div>`).join('')}</div>`;
+    <div class="me"><b>${p.elo}</b>${tierBadge(p.elo)}</div></div>`).join('')}</div>`;
   return mob + `<div class="card scroll desk-only"><table>
     <thead><tr><th>Rank</th><th class="num">Elo</th><th>Player</th><th>Record</th>
-    <th class="num">MW%</th><th class="hide-sm">Form</th><th class="num hide-sm">GW%</th><th class="num hide-sm">Events</th><th class="num hide-sm">Peak</th></tr></thead>
+    <th class="num">MW%</th><th class="num hide-sm">GW%</th><th class="num hide-sm">Events</th><th class="num hide-sm">Peak</th></tr></thead>
     <tbody>${rows.map(p => `<tr class="row" data-p="${p.id}">
-      <td class="rank"><span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span></td><td class="num elo">${p.elo}</td><td class="name">${esc(p.name)}</td>
-      <td>${p.w}-${p.l}-${p.d}</td><td class="num">${pct(p.mw)}</td><td class="hide-sm">${formDots(p.id, opts.set)}</td><td class="num hide-sm">${pct(p.gw)}</td>
+      <td class="rank"><span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span></td><td class="num elo">${p.elo}</td><td class="name">${esc(p.name)}${tierBadge(p.elo)}</td>
+      <td>${p.w}-${p.l}-${p.d}</td><td class="num">${pct(p.mw)}</td><td class="num hide-sm">${pct(p.gw)}</td>
       <td class="num hide-sm">${p.events}</td><td class="num hide-sm">${p.peak}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-function formDots(id, set) {
-  const rs = [];
-  (D.history[id] || []).forEach(h => { if (!set || (evById[h.e] || {}).set === set) h.rounds.forEach(r => rs.push(r[3])); });
-  return `<span class="form" title="Last ${Math.min(5, rs.length)} matches">${rs.slice(-5).map(r => `<i class="${r}"></i>`).join('')}</span>`;
-}
+function tierOfElo(e) { return e >= 1800 ? 'Diamond' : e >= 1700 ? 'Platinum' : e >= 1600 ? 'Gold' : e >= 1500 ? 'Silver' : 'Bronze'; }
+function tierBadge(e) { const t = tierOfElo(e); return `<span class="tier ${t}" title="${t} tier">${t}</span>`; }
 
 function initials(n) {
   const w = String(n).replace(/[^A-Za-z0-9 ,._-]/g, '').split(/[\s,._-]+/).filter(Boolean);
@@ -237,35 +247,28 @@ function podium(ranked) {
   return `<div class="podium">${card(ranked[1], 2)}${card(ranked[0], 1)}${card(ranked[2], 3)}</div>`;
 }
 
+function currentRanks() {
+  const { ranked } = filterRows(D.leaderboard, 10, true);
+  const m = {}; ranked.forEach(p => m[p.id] = p._rank); return m;
+}
+
+function reigning() {
+  const latest = {};
+  D.events.forEach(e => { if (!latest[e.store] || byNewest(e, latest[e.store]) < 0) latest[e.store] = e; });
+  return Object.values(latest);
+}
+
 function achievements(p) {
   const hist = D.history[p.id] || [], out = [];
   const add = (ic, t, sub, tier = '') => out.push({ ic, t, sub, tier });
-  const wins = hist.filter(h => h.place === 1);
+  const pid = String(p.id);
+  reigning().filter(e => e.champion && String(e.champion.id) === pid)
+    .forEach(e => add('🏰', `Reigning Champion · ${e.store}`, `Won the ${e.set} Set Championship · holds the title until dethroned`, 'gold'));
+  const wins = D.events.filter(e => e.champion && String(e.champion.id) === pid);
   if (wins.length) add('👑', wins.length > 1 ? `Set Champion ×${wins.length}` : 'Set Champion',
-    wins.map(h => (evById[h.e] || {}).store).filter(Boolean).slice(0, 3).join(', ') + (wins.length > 3 ? '…' : ''), 'gold');
-  const reign = Object.values(D.events.reduce((m, e) => { if (!m[e.store] || byNewest(e, m[e.store]) < 0) m[e.store] = e; return m; }, {}))
-    .filter(e => e.champion && String(e.champion.id) === String(p.id));
-  if (reign.length) add('🏰', 'Reigning Champion', reign.map(e => e.store).join(', '), 'gold');
-  const top4 = hist.filter(h => h.place && h.place <= 4).length;
-  if (top4 >= 3) add('🏅', `Top 4 ×${top4}`, 'Top-4 finishes at Set Championships', top4 >= 10 ? 'silver' : '');
-  const und = hist.filter(h => h.rec[1] === 0 && h.rounds.length >= 3).length;
-  if (und) add('🛡️', und > 1 ? `Undefeated ×${und}` : 'Undefeated', 'Went through an event without a loss', 'silver');
-  const club = [2000, 1900, 1800, 1700, 1600].find(c => p.peak >= c);
-  if (club) add('📈', `${club} Club`, `Peak Elo ${p.peak}`, club >= 1900 ? 'gold' : club >= 1800 ? 'silver' : 'bronze');
-  let best = 0, cur = 0, slay = null;
-  hist.forEach(h => h.rounds.forEach(r => {
-    if (r[3] === 'W') { cur++; best = Math.max(best, cur); const gap = r[2] - (r[6] - r[7]); if (gap >= 150 && (!slay || gap > slay.gap)) slay = { gap, o: r[1] }; }
-    else if (r[3] !== 'ID') cur = 0;
-  }));
-  if (best >= 6) add('🔥', `${best}-Match Win Streak`, 'Longest run of match wins', best >= 10 ? 'gold' : '');
-  if (slay) add('🗡️', 'Giant Slayer', `Beat ${nameOf(slay.o)} while ${Math.round(slay.gap)} Elo behind`, 'bronze');
-  const stores = new Set(hist.map(h => (evById[h.e] || {}).store).filter(Boolean)).size;
-  if (stores >= 5) add('🧭', 'Road Warrior', `Played Set Champs at ${stores} stores`);
-  if (p.events >= 20) add('⚙️', 'Iron Inkcaster', `${p.events} Set Championships played`, p.events >= 30 ? 'silver' : '');
-  D.sets.forEach(set => {
-    const r = (D.seasons[set] || []).filter(x => x.matches >= D.settings.season_min);
-    if (r[0] && String(r[0].id) === String(p.id)) add('⭐', `${set} #1`, 'Topped the season ranking', 'gold');
-  });
+    wins.sort(byNewest).map(e => `${e.store} (${e.set})`).join(' · '), 'gold');
+  const r = currentRanks()[p.id];
+  if (r && r <= 10) add('🏆', 'Top 10 Leaderboard', `Currently #${r} on the overall leaderboard`, r <= 3 ? 'gold' : 'silver');
   if (!out.length) return '';
   return `<h4>Achievements</h4><div class="ach">${out.map(a => `<div class="badge ${a.tier}"><div class="ic">${a.ic}</div>
     <div><div class="bt">${esc(a.t)}</div><div class="bs">${esc(a.sub)}</div></div></div>`).join('')}</div>`;
@@ -387,7 +390,7 @@ function results() {
       const head = st.tier !== lastTier ? `<h4 class="tierhead">${heads[st.tier]}</h4>` : '';
       lastTier = st.tier;
       return `${head}<div class="ev">
-        <h3>${st.tier === 'Legendary' ? LEGEND + ' ' : ''}${esc(st.name)}</h3>
+        <h3>${st.tier === 'Legendary' ? LEGEND + ' ' : ''}<a class="storelink" href="#/store/${encodeURIComponent(st.name)}">${esc(st.name)} <span class="muted" style="font-size:13px">›</span></a></h3>
         <div class="meta">${metaLine(cur)}</div>
         ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ''}
         ${cur.champion ? champLink(cur.champion, 'Reigning Champion') : ''}
@@ -419,6 +422,43 @@ function results() {
   bindTable();
 }
 
+function store(name) {
+  const evs = D.events.filter(e => e.store === name).sort(byNewest);
+  if (!evs.length) { $('#app').innerHTML = '<div class="empty">Store not found.</div>'; return; }
+  const tier = (D.store_tiers || {})[name] || 'Below Standard';
+  const ids = new Set(evs.map(e => e.id));
+  const rec = {};
+  Object.entries(D.history).forEach(([pid, hs]) => hs.forEach(h => {
+    if (!ids.has(h.e)) return;
+    const r = rec[pid] = rec[pid] || { id: pid, w: 0, l: 0, d: 0, ev: 0, titles: 0 };
+    r.w += h.rec[0]; r.l += h.rec[1]; r.d += h.rec[2]; r.ev++; if (h.place === 1) r.titles++;
+  }));
+  const board = Object.values(rec).filter(r => r.w + r.l + r.d >= 5)
+    .map(r => ({ ...r, mw: (r.w + .5 * r.d) / (r.w + r.l + r.d) }))
+    .sort((a, b) => b.w - a.w || b.mw - a.mw).slice(0, 15);
+  const rated = evs.filter(e => e.url).length;
+  $('#app').innerHTML = `
+    <a class="back" href="#/results">← Store Legacy</a>
+    <div class="storehero"><h2>${tier === 'Legendary' ? LEGEND + ' ' : ''}${esc(name)}</h2>
+      <div class="pills"><span class="pill"><b>${tier === 'Below Standard' ? 'Other' : esc(tier)}</b> store</span>
+      <span class="pill"><b>${evs.length}</b> Set Championships</span>
+      <span class="pill"><b>${new Set(evs.map(e => e.champion && e.champion.name).filter(Boolean)).size}</b> different champions</span>
+      <span class="pill"><b>${Object.keys(rec).length}</b> players</span></div></div>
+    <h4>Champions timeline</h4>
+    <div class="tl">${evs.map((e, i) => `<div class="ti ${i === 0 ? 'cur' : ''}">
+      <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b> · ${metaLine(e).replace(esc(e.set) + ' · ', '')}</div>
+      ${e.champion ? champLink(e.champion, i === 0 ? 'Reigning Champion' : 'Champion') : '<p class="note">No champion recorded.</p>'}
+      ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}</div>`).join('')}</div>
+    <h4>Store leaderboard</h4>
+    <p class="count">Best records at ${esc(name)} Set Championships (5+ matches) · ${rated} rated events</p>
+    ${board.length ? `<div class="card scroll"><table><thead><tr><th>#</th><th>Player</th><th>Record</th><th class="num">MW%</th><th class="num hide-sm">Events</th><th class="num">Titles</th></tr></thead><tbody>
+      ${board.map((r, i) => `<tr class="row" data-p="${r.id}"><td class="rank">${i + 1}</td><td class="name">${esc(nameOf(r.id))}</td>
+        <td>${r.w}-${r.l}-${r.d}</td><td class="num">${pct(r.mw)}</td><td class="num hide-sm">${r.ev}</td><td class="num">${r.titles ? '👑 ' + r.titles : '–'}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">Not enough matches yet.</div>'}`;
+  bindTable();
+  window.scrollTo(0, 0);
+}
+
 function nameOf(id) {
   const p = D.leaderboard.find(x => String(x.id) === String(id));
   return p ? p.name : 'Player ' + id;
@@ -432,9 +472,9 @@ function player(id) {
   hist.forEach(h => h.rounds.forEach(r => opps[r[1]] = nameOf(r[1])));
   $('#app').innerHTML = `
     <a class="back" href="#/leaderboard">← Leaderboard</a>
-    <h2 class="pname">${esc(p.name)}</h2>
+    <h2 class="pname">${esc(p.name)} ${tierBadge(p.elo)}</h2>
     <div class="stats">
-      ${[['Rank', '#' + rankById[p.id]], ['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
+      ${[['Rank', '#' + (currentRanks()[p.id] || rankById[p.id])], ['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
          `<div class="stat ${k === 'Elo' || k === 'Rank' ? 'hi' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
     </div>
