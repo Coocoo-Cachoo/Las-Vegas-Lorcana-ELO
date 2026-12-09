@@ -128,7 +128,10 @@ def main():
     events = []
     for path in glob.glob(os.path.join(EVENT_DIR, "*.json")):
         with open(path) as f:
-            events.append(json.load(f))
+            ev = json.load(f)
+        if ev.get("store_id") in config.EXCLUDE_STORES:
+            continue
+        events.append(ev)
     events.sort(key=lambda e: (e["start"], e["id"]))
 
     # Latest display name wins.
