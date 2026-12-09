@@ -163,6 +163,7 @@ def main():
             "date": ev["start"][:10],
             "set": ev["set"],
             "store": ev["store"],
+            "store_id": ev.get("store_id"),
             "players": ev.get("players_count") or len(ev["players"]),
             "url": ev["url"],
             "champion": champ,
@@ -188,8 +189,16 @@ def main():
             "standings": [],
         })
 
+    tiers_path = os.path.join(HERE, "data", "store_tiers.json")
+    store_tiers = {}
+    if os.path.exists(tiers_path):
+        with open(tiers_path) as f:
+            for v in json.load(f)["stores"].values():
+                store_tiers[v["name"]] = v["tier"]
+
     data = {
         "title": config.SITE_TITLE,
+        "store_tiers": store_tiers,
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "settings": {
             "start": config.START_RATING, "k": config.K_FACTOR, "scale": config.SCALE,

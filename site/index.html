@@ -52,6 +52,9 @@ tr.row:hover td{background:#211b45}
 .champ{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--panel2);border-radius:10px}
 .crown{width:34px;height:auto;flex:none}
 .btns{display:flex;gap:18px}
+.legend{width:16px;height:16px;vertical-align:-2px}
+h4.tierhead{margin:10px 0 -2px}
+h4.tierhead .legend{width:14px;height:14px}
 .note{color:var(--muted);font-size:13px;font-style:italic;margin:8px 0 0}
 tr.leg{cursor:pointer}
 tr.leg:hover td{background:#211b45}
@@ -192,6 +195,10 @@ function bindControls(redraw) {
   bindTable();
 }
 
+const LEGEND = `<svg class="legend" viewBox="0 0 24 24" aria-label="Legendary tier" role="img"><title>Legendary tier (estimated)</title>
+  <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc8a"/><stop offset="1" stop-color="#c9952b"/></linearGradient></defs>
+  <polygon points="12,1.5 22.8,9.3 18.7,22 5.3,22 1.2,9.3" fill="url(#lg)" stroke="#8a6416" stroke-width="1"/></svg>`;
+
 function setIdx(s) { const i = D.sets.indexOf(s); return i < 0 ? -1 : i; }
 function byNewest(a, b) { return setIdx(b.set) - setIdx(a.set) || String(b.date || '').localeCompare(String(a.date || '')); }
 
@@ -218,14 +225,20 @@ function champLink(c, label) {
 function results() {
   const stores = {};
   D.events.forEach(e => (stores[e.store] = stores[e.store] || []).push(e));
-  const list = Object.entries(stores).map(([name, evs]) => ({ name, evs: evs.sort(byNewest) }))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  const tierOf = n => (D.store_tiers || {})[n] || 'Below Standard';
+  const TIERS = ['Legendary', 'Standard', 'Below Standard'];
+  const list = Object.entries(stores).map(([name, evs]) => ({ name, tier: tierOf(name), evs: evs.sort(byNewest) }))
+    .sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  const heads = { 'Legendary': `${LEGEND} Legendary stores`, 'Standard': 'Standard stores', 'Below Standard': 'Other stores' };
+  let lastTier = null;
   $('#app').innerHTML = `
-    <p class="count">${list.length} stores · ${D.events.length} Set Championships</p>
+    <p class="count">${list.length} stores · ${D.events.filter(e => e.url).length} rated Set Championships · store tiers are estimated from Play Hub activity, not official</p>
     <div class="events">${list.map((st, si) => {
       const cur = st.evs[0];
-      return `<div class="ev">
-        <h3>${esc(st.name)}</h3>
+      const head = st.tier !== lastTier ? `<h4 class="tierhead">${heads[st.tier]}</h4>` : '';
+      lastTier = st.tier;
+      return `${head}<div class="ev">
+        <h3>${st.tier === 'Legendary' ? LEGEND + ' ' : ''}${esc(st.name)}</h3>
         <div class="meta">${metaLine(cur)}</div>
         ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ''}
         ${cur.champion ? champLink(cur.champion, 'Reigning Champion') : ''}

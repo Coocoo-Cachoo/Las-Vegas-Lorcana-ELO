@@ -31,6 +31,8 @@ jobs:
         run: python test_engine.py
       - name: Pull new Set Championships from Play Hub
         run: python fetch.py
+      - name: Estimate store tiers
+        run: python tiers.py
       - name: Calculate ratings
         run: python build.py
       - name: Save new event data
