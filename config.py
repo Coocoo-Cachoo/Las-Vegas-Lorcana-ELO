@@ -38,4 +38,10 @@ SETS = [
 FORCE_INCLUDE = []
 FORCE_EXCLUDE = []
 
+# Stores whose events are left out of every ranking, by Play Hub store id.
+# Their saved event data stays in data/events/ but is ignored.
+EXCLUDE_STORES = {
+    3528: "My Trading Card Store",
+}
+
 SITE_TITLE = "Las Vegas Lorcana Elo"

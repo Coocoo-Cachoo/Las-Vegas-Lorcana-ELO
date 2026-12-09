@@ -115,7 +115,8 @@ def find_set_championships(events):
         if e["id"] in config.FORCE_INCLUDE and e["id"] not in ids:
             e["_set"] = set_in_name(e["name"]) or "Unknown set"
             chosen.append(e)
-    chosen = [e for e in chosen if e["id"] not in config.FORCE_EXCLUDE]
+    chosen = [e for e in chosen if e["id"] not in config.FORCE_EXCLUDE
+              and (e.get("store") or {}).get("id") not in config.EXCLUDE_STORES]
     finished = [
         e for e in chosen
         if (e.get("settings") or {}).get("event_lifecycle_status") == "EVENT_FINISHED"
