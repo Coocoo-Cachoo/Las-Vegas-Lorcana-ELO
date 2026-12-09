@@ -122,9 +122,6 @@ header.hero .setname{font:700 11px Inter;letter-spacing:.14em;text-transform:upp
 .uinfo .meta{font-size:13px;color:var(--muted)}
 .ugo{flex:none;font-weight:600;color:var(--gold);font-size:13px}
 .uday .rel{background:var(--pop,var(--gold));color:#1b1530;border-radius:6px;padding:1px 7px;margin-right:4px;letter-spacing:.06em}
-.nextup{display:inline-block;font-size:13px;margin-top:8px;padding:4px 11px;border-radius:999px;white-space:nowrap;
-  background:color-mix(in srgb,var(--pop,var(--gold)) 16%,transparent);border:1px solid color-mix(in srgb,var(--pop,var(--gold)) 45%,transparent);color:var(--text)}
-.nextup b{color:var(--pop,var(--gold))}
 .closed{color:var(--muted);font-style:italic}
 .ach{align-items:start}
 .spots{white-space:nowrap;font-weight:600;color:var(--text)}.spots.full{color:var(--loss)}
@@ -479,7 +476,6 @@ function results() {
       return `${head}<div class="ev st-${st.tier.replace(' ', '')}">
         <h3>${st.tier === 'Legendary' ? LEGEND + ' ' : ''}<a class="storelink" href="#/store/${encodeURIComponent(st.name)}">${esc(st.name)} <span class="muted" style="font-size:13px">›</span></a></h3>
         <div class="meta">${metaLine(cur)}</div>
-        ${nextAt(st.name)}
         ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ''}
         ${cur.champion ? champLink(cur.champion, 'Reigning Champion') : ''}
         <div class="btns">
@@ -531,7 +527,7 @@ function store(name) {
       <div class="pills"><span class="pill"><b>${tier === 'Below Standard' ? 'Other' : esc(tier)}</b> store</span>
       <span class="pill"><b>${evs.length}</b> Set Championships</span>
       <span class="pill"><b>${new Set(evs.map(e => e.champion && e.champion.name).filter(Boolean)).size}</b> different champions</span>
-      <span class="pill"><b>${Object.keys(rec).length}</b> players</span></div>${nextAt(name)}</div>
+      <span class="pill"><b>${Object.keys(rec).length}</b> players</span></div></div>
     <h4>Champions timeline</h4>
     <div class="tl">${evs.map((e, i) => `<div class="ti ${i === 0 ? 'cur' : ''}">
       <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b> · ${metaLine(e).replace(esc(e.set) + ' · ', '')}</div>
@@ -580,13 +576,6 @@ const TZ = 'America/Los_Angeles';
 const fmt = (iso, o) => new Date(iso).toLocaleString('en-US', { timeZone: TZ, ...o });
 const money = c => c == null ? '' : c === 0 ? 'Free' : '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
 const dayKey = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
-function nextAt(store) {
-  const e = (D.upcoming || []).filter(x => x.store === store).sort((a, b) => a.start.localeCompare(b.start))[0];
-  if (!e) return '';
-  const when = relDay(e.start) || fmt(e.start, { weekday: 'short', month: 'short', day: 'numeric' });
-  return `<a class="nextup" href="${esc(e.url)}" target="_blank" rel="noopener"><b>Next Set Champs:</b> ${when} · ${fmt(e.start, { hour: 'numeric', minute: '2-digit' })}</a>`;
-}
-
 function relDay(iso) {
   const k = dayKey(iso), t = dayKey(Date.now()), tm = dayKey(Date.now() + 864e5);
   return k === t ? 'Today' : k === tm ? 'Tomorrow' : '';
@@ -598,8 +587,7 @@ function discordText(list) {
   const lines = list.map(e => {
     const day = fmt(e.start, { weekday: 'short', month: 'short', day: 'numeric' });
     const time = fmt(e.start, { hour: 'numeric', minute: '2-digit' });
-    const full = e.capacity && (e.registered || 0) >= e.capacity;
-    return `**${day}** · ${time} · **${e.store}** · ${money(e.cost)}${full ? ' · **FULL**' : ''}\n<${e.url}>`;
+    return `**${day}** · ${time} · **${e.store}** · ${money(e.cost)}\n<${e.url}>`;
   });
   const parts = []; let cur = head;
   lines.forEach(l => { if ((cur + '\n\n' + l).length > 1900) { parts.push(cur); cur = l; } else cur += '\n\n' + l; });
