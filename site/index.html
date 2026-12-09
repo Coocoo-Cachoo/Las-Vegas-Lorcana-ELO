@@ -219,7 +219,7 @@ function results() {
   const stores = {};
   D.events.forEach(e => (stores[e.store] = stores[e.store] || []).push(e));
   const list = Object.entries(stores).map(([name, evs]) => ({ name, evs: evs.sort(byNewest) }))
-    .sort((a, b) => byNewest(a.evs[0], b.evs[0]) || a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   $('#app').innerHTML = `
     <p class="count">${list.length} stores · ${D.events.length} Set Championships</p>
     <div class="events">${list.map((st, si) => {
