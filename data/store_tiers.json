@@ -1,0 +1,748 @@
+{
+ "computed": "2026-12-09",
+ "current_season": "Hyperia City",
+ "seasons": [
+  "Whispers in the Well",
+  "Winterspell",
+  "Wilds Unknown",
+  "Attack of the Vine!"
+ ],
+ "stores": {
+  "4882": {
+   "name": "THE PEOPLES CARD SHOP",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 3,
+    "fans": 17,
+    "tickets": 21,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 18,
+    "fans": 63,
+    "tickets": 117,
+    "prereleases": 2,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "4244": {
+   "name": "Shall We Play? The Games and More Store",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 4,
+    "fans": 23,
+    "tickets": 29,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 32,
+    "fans": 79,
+    "tickets": 231,
+    "prereleases": 3,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "5017": {
+   "name": "TK's Boba & Creamery",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 12,
+    "fans": 40,
+    "tickets": 119,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 45,
+    "fans": 65,
+    "tickets": 434,
+    "prereleases": 4,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3323": {
+   "name": "Maximum Comics Northwest",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 16,
+    "fans": 40,
+    "tickets": 166,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 51,
+    "fans": 58,
+    "tickets": 448,
+    "prereleases": 2,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "5099": {
+   "name": "Trading card Garage",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 19,
+    "fans": 80,
+    "tickets": 277,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 70,
+    "fans": 156,
+    "tickets": 867,
+    "prereleases": 2,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3528": {
+   "name": "My Trading Card Store",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 15,
+    "fans": 58,
+    "tickets": 321,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 28,
+    "fans": 57,
+    "tickets": 385,
+    "prereleases": 4,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3305": {
+   "name": "Many Realms Hub",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 9,
+    "fans": 44,
+    "tickets": 85,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 19,
+    "fans": 81,
+    "tickets": 161,
+    "prereleases": 4,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "17018": {
+   "name": "Many Realms Arena",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 16,
+    "fans": 69,
+    "tickets": 144,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 36,
+    "fans": 148,
+    "tickets": 402,
+    "prereleases": 4,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "1091": {
+   "name": "Darkside Games",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 3,
+    "fans": 30,
+    "tickets": 41,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 9,
+    "fans": 73,
+    "tickets": 151,
+    "prereleases": 4,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "16589": {
+   "name": "Knight and Day Games",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 5,
+    "fans": 29,
+    "tickets": 37,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 70,
+    "fans": 111,
+    "tickets": 528,
+    "prereleases": 3,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3540": {
+   "name": "Natural Twenty Games",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 8,
+    "fans": 51,
+    "tickets": 83,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 8,
+    "fans": 54,
+    "tickets": 74,
+    "prereleases": 1,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "18338": {
+   "name": "Stomping Grounds",
+   "tier": "Standard",
+   "prorated": {
+    "events": 4,
+    "fans": 34,
+    "tickets": 37,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 26,
+    "fans": 115,
+    "tickets": 253,
+    "prereleases": 4,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3002": {
+   "name": "Legacy Sports Cards",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 2,
+    "fans": 13,
+    "tickets": 13,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 6,
+    "fans": 43,
+    "tickets": 52,
+    "prereleases": 1,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "954": {
+   "name": "Commander Games LV",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 12,
+    "fans": 17,
+    "tickets": 86,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 7,
+    "fans": 40,
+    "tickets": 79,
+    "prereleases": 1,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3689": {
+   "name": "Omniscience Cards & Games LLC",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 10,
+    "fans": 43,
+    "tickets": 72,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 43,
+    "fans": 96,
+    "tickets": 371,
+    "prereleases": 2,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3962": {
+   "name": "Power 9 Games",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 1,
+    "fans": 7,
+    "tickets": 7,
+    "prereleases": 1,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "19545": {
+   "name": "Gacha Claw",
+   "tier": "Legendary",
+   "prorated": {
+    "events": 13,
+    "fans": 37,
+    "tickets": 93,
+    "prerelease": true,
+    "qualifies": true
+   },
+   "standard": {
+    "events": 25,
+    "fans": 77,
+    "tickets": 238,
+    "prereleases": 4,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "18414": {
+   "name": "Grand Line Games",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 1,
+    "fans": 1,
+    "tickets": 1,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "18406": {
+   "name": "Star City Games Organized Play",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 7,
+    "fans": 160,
+    "tickets": 214,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "3121": {
+   "name": "Little Shop of Magic",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 2,
+    "fans": 15,
+    "tickets": 17,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 7,
+    "fans": 46,
+    "tickets": 66,
+    "prereleases": 2,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "15412": {
+   "name": "Little Spectacles Cards & Collectibles",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 2,
+    "fans": 12,
+    "tickets": 14,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 3,
+    "fans": 27,
+    "tickets": 30,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "17203": {
+   "name": "Pastimes Events",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 7,
+    "fans": 198,
+    "tickets": 225,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "16264": {
+   "name": "Phantasma",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 6,
+    "fans": 26,
+    "tickets": 43,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 8,
+    "fans": 44,
+    "tickets": 73,
+    "prereleases": 1,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "13840": {
+   "name": "Redemption Cards",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 9,
+    "fans": 18,
+    "tickets": 48,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 12,
+    "fans": 21,
+    "tickets": 65,
+    "prereleases": 1,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "54012": {
+   "name": "Mintstate",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 2,
+    "fans": 5,
+    "tickets": 5,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "55116": {
+   "name": "Legacy Trading Cards",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 7,
+    "fans": 26,
+    "tickets": 53,
+    "prerelease": true,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 5,
+    "fans": 17,
+    "tickets": 34,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "64149": {
+   "name": "Saga Collectibles",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 3,
+    "fans": 11,
+    "tickets": 19,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 1,
+    "fans": 4,
+    "tickets": 4,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "15718": {
+   "name": "Wii Play Games",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "15719": {
+   "name": "Wii Play Games West",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "60226": {
+   "name": "Many Realms Outpost",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "64766": {
+   "name": "777 Card Factory",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  },
+  "54049": {
+   "name": "DUNGEON HEART GAMES",
+   "tier": "Below Standard",
+   "prorated": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prerelease": false,
+    "qualifies": false
+   },
+   "standard": {
+    "events": 0,
+    "fans": 0,
+    "tickets": 0,
+    "prereleases": 0,
+    "sets": [
+     "Whispers in the Well",
+     "Winterspell",
+     "Wilds Unknown",
+     "Attack of the Vine!"
+    ]
+   }
+  }
+ }
+}
