@@ -27,6 +27,7 @@ class Ladder:
         self.peak = {}
         self.stats = defaultdict(lambda: {"w": 0, "l": 0, "d": 0, "gw": 0, "gl": 0, "events": 0})
         self.history = defaultdict(list)
+        self.last = {}
 
     def play_event(self, ev):
         before = {}
@@ -85,6 +86,7 @@ class Ladder:
 
         place = {s["pid"]: s["rank"] for s in ev["standings"]}
         for p in seen:
+            self.last[p] = max(self.last.get(p, ""), ev["start"][:10])
             self.stats[p]["events"] += 1
             rows = per_player[p]
             w = sum(r[3] == "W" for r in rows)
@@ -119,6 +121,7 @@ class Ladder:
                 "gw": round(st["gw"] / games, 4) if games else 0,
                 "events": st["events"],
                 "matches": n,
+                "last": self.last.get(p),
             })
         out.sort(key=lambda x: -x["elo"])
         return out
