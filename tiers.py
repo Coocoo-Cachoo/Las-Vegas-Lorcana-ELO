@@ -36,6 +36,8 @@ BARS = {"Legendary": (50, 50, 500), "Standard": (25, 25, 250)}
 
 def local_date(e):
     # Play Hub times are UTC; Las Vegas evenings spill into the next UTC day.
+    if not e.get("start_datetime"):
+        return ""
     dt = datetime.fromisoformat(e["start_datetime"].replace("Z", "+00:00"))
     return (dt - timedelta(hours=8)).date().isoformat()
 
@@ -73,7 +75,7 @@ def season_starts(events):
             continue
         n = norm(e["name"])
         for s in config.SETS:
-            if norm(s) in n:
+            if norm(s) in n and local_date(e):
                 d = local_date(e)
                 starts[s] = min(starts.get(s, d), d)
     return sorted(((d, s) for s, d in starts.items()))
@@ -112,6 +114,8 @@ def main():
         std = {"events": 0, "tickets": 0, "fans": set(), "pre": set()}
         for e in evs:
             d = local_date(e)
+            if not d:
+                continue
             season = season_of(d, starts)
             in_pr = PRORATED["start"] <= d <= PRORATED["end"]
             if is_prerelease(e):
