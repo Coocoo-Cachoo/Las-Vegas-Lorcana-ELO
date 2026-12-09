@@ -267,6 +267,15 @@ function achievements(p) {
   const wins = D.events.filter(e => e.champion && String(e.champion.id) === pid);
   if (wins.length) add('👑', wins.length > 1 ? `Set Champion ×${wins.length}` : 'Set Champion',
     wins.sort(byNewest).map(e => `${e.store} (${e.set})`).join(' · '), 'gold');
+  const und = hist.filter(h => h.rec[1] === 0 && h.rounds.length >= 3).sort((x, y) => byNewest(evById[x.e] || {}, evById[y.e] || {}));
+  if (und.length) add('🛡️', und.length > 1 ? `Undefeated ×${und.length}` : 'Undefeated',
+    und.map(h => { const e = evById[h.e] || {}; return `${e.store} (${h.rec.join('-')})`; }).join(' · '), 'silver');
+  D.sets.slice().reverse().forEach(set => {
+    const top = (D.seasons[set] || []).filter(x => x.matches >= D.settings.season_min)[0];
+    if (top && String(top.id) === pid) add('⭐', `Season #1 · ${set}`, set === D.sets[D.sets.length - 1] ? `Currently leading the ${set} Season Ranking` : `Finished first in the ${set} Season Ranking`, 'gold');
+  });
+  const ink = [100, 75, 50, 25].find(n => p.events >= n);
+  if (ink) add('🖋️', `Inkcaster ${ink}`, `${p.events} Set Championships played`, ink >= 75 ? 'gold' : ink >= 50 ? 'silver' : 'bronze');
   const r = currentRanks()[p.id];
   if (r && r <= 10) add('🏆', 'Top 10 Leaderboard', `Currently #${r} on the overall leaderboard`, r <= 3 ? 'gold' : 'silver');
   if (!out.length) return '';
