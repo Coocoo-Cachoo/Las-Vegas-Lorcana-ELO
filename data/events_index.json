@@ -1,0 +1,477 @@
+[
+ {
+  "id": 158680,
+  "start": "2025-07-12T16:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 158552,
+  "start": "2025-07-12T18:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 161208,
+  "start": "2025-07-26T23:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 163965,
+  "start": "2025-08-02T19:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 170134,
+  "start": "2025-08-03T18:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 159375,
+  "start": "2025-08-03T21:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 173254,
+  "start": "2025-08-09T16:30:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 161906,
+  "start": "2025-08-09T18:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 175572,
+  "start": "2025-08-09T23:10:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 156879,
+  "start": "2025-08-10T18:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 163972,
+  "start": "2025-08-10T21:00:00+00:00",
+  "set": "Reign of Jafar"
+ },
+ {
+  "id": 198980,
+  "start": "2025-10-04T19:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 198314,
+  "start": "2025-10-05T15:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 203885,
+  "start": "2025-10-11T18:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 205673,
+  "start": "2025-10-11T23:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 211881,
+  "start": "2025-10-11T23:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 206522,
+  "start": "2025-10-12T17:30:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 205674,
+  "start": "2025-10-12T18:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 218242,
+  "start": "2025-10-18T16:30:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 199736,
+  "start": "2025-10-18T19:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 204736,
+  "start": "2025-10-18T21:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 216231,
+  "start": "2025-10-19T19:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 204792,
+  "start": "2025-10-20T00:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 198909,
+  "start": "2025-10-20T01:00:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 201894,
+  "start": "2025-10-26T21:30:00+00:00",
+  "set": "Fabled"
+ },
+ {
+  "id": 269436,
+  "start": "2026-01-03T20:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 324419,
+  "start": "2026-01-03T22:15:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 260841,
+  "start": "2026-01-03T23:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 268871,
+  "start": "2026-01-04T16:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 260837,
+  "start": "2026-01-04T19:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 269036,
+  "start": "2026-01-10T18:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 324394,
+  "start": "2026-01-10T19:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 283488,
+  "start": "2026-01-10T22:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 269329,
+  "start": "2026-01-10T23:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 269032,
+  "start": "2026-01-11T22:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 310355,
+  "start": "2026-01-17T19:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 327744,
+  "start": "2026-01-18T18:30:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 339848,
+  "start": "2026-01-18T23:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 273526,
+  "start": "2026-01-25T00:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 320777,
+  "start": "2026-01-25T20:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 274473,
+  "start": "2026-01-25T20:00:00+00:00",
+  "set": "Whispers in the Well"
+ },
+ {
+  "id": 434039,
+  "start": "2026-04-04T19:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 417269,
+  "start": "2026-04-04T22:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 364975,
+  "start": "2026-04-05T17:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 417270,
+  "start": "2026-04-05T18:15:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 387837,
+  "start": "2026-04-05T20:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 493935,
+  "start": "2026-04-11T21:30:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 396847,
+  "start": "2026-04-12T19:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 436084,
+  "start": "2026-04-12T19:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 496204,
+  "start": "2026-04-18T17:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 444876,
+  "start": "2026-04-18T18:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 388193,
+  "start": "2026-04-19T17:30:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 456882,
+  "start": "2026-04-19T21:30:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 506806,
+  "start": "2026-04-25T19:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 474014,
+  "start": "2026-04-25T19:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 387553,
+  "start": "2026-04-26T19:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 490854,
+  "start": "2026-04-26T21:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 386174,
+  "start": "2026-04-26T22:00:00+00:00",
+  "set": "Winterspell"
+ },
+ {
+  "id": 516326,
+  "start": "2026-06-06T18:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 516219,
+  "start": "2026-06-07T16:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 516315,
+  "start": "2026-06-07T18:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 646568,
+  "start": "2026-06-13T18:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 575585,
+  "start": "2026-06-14T20:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 614526,
+  "start": "2026-06-20T19:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 609797,
+  "start": "2026-06-20T19:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 609125,
+  "start": "2026-06-27T17:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 723261,
+  "start": "2026-06-27T23:30:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 609285,
+  "start": "2026-06-28T18:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 602946,
+  "start": "2026-06-28T19:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 613851,
+  "start": "2026-06-28T19:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 675612,
+  "start": "2026-06-28T23:30:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 692918,
+  "start": "2026-07-04T19:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 692664,
+  "start": "2026-07-04T19:30:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 712340,
+  "start": "2026-07-04T22:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 614467,
+  "start": "2026-07-05T21:00:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 559479,
+  "start": "2026-07-05T21:30:00+00:00",
+  "set": "Wilds Unknown"
+ },
+ {
+  "id": 733415,
+  "start": "2026-09-04T16:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 712339,
+  "start": "2026-09-05T17:30:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 747711,
+  "start": "2026-09-05T18:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 778346,
+  "start": "2026-09-05T19:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 800401,
+  "start": "2026-09-05T19:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 776249,
+  "start": "2026-09-06T19:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 753056,
+  "start": "2026-09-12T17:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 758571,
+  "start": "2026-09-12T19:30:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 747712,
+  "start": "2026-09-13T18:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 761490,
+  "start": "2026-09-13T21:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 770994,
+  "start": "2026-09-13T21:30:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 740158,
+  "start": "2026-09-18T20:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 832883,
+  "start": "2026-09-18T23:30:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 797143,
+  "start": "2026-09-19T19:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 913164,
+  "start": "2026-09-20T17:30:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 785890,
+  "start": "2026-09-20T19:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 814251,
+  "start": "2026-09-26T19:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 794147,
+  "start": "2026-09-27T18:00:00+00:00",
+  "set": "Attack of the Vine!"
+ },
+ {
+  "id": 791744,
+  "start": "2026-09-27T19:00:00+00:00",
+  "set": "Attack of the Vine!"
+ }
+]
