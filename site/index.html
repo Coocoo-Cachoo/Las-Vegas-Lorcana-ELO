@@ -227,6 +227,14 @@ details.ev .inner{padding:0 16px 14px}
 .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 10px}.stat .v{font-size:18px}.phead{padding:12px 14px}.phead .prank{font-size:19px}
 header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:25px}.pod .medal{font-size:24px}.pod .pr{font-size:10px}.pod .crownimg{width:40px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.topline .back{margin:0}
+.share{background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 12px;font:600 13px Inter;cursor:pointer}
+.plast{flex-basis:100%;font-size:12px;color:var(--muted)}
+.cw{position:relative;touch-action:pan-y;cursor:crosshair}
+.cdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 4px rgba(233,196,106,.25);pointer-events:none}
+.cline{position:absolute;top:0;bottom:0;width:1px;background:rgba(233,196,106,.35);pointer-events:none}
+.cread{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}.cread b{color:var(--text)}
+.h2hs{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start}.h2hs .odds{flex:1 1 200px}.h2hs .wbar{max-width:260px}
 </style>
 </head>
 <body>
@@ -256,11 +264,13 @@ const sign = x => (x > 0 ? '+' : '') + x;
 const state = { active: true, min: 10, q: '', seasonMin: 10, season: null, resSet: 'All' };
 const evById = {};
 const rankById = {};
+const byId = {};
+let prevHash = '', curHash = location.hash;
 
 fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   D = d;
   d.events.forEach(e => evById[e.id] = e);
-  d.leaderboard.forEach((p, i) => rankById[p.id] = i + 1);
+  d.leaderboard.forEach((p, i) => { rankById[p.id] = i + 1; byId[p.id] = p; });
   state.seasonMin = d.settings.season_min;
   const cur = d.current_set || d.sets[d.sets.length - 1];
   state.season = seasonDefault(d, cur);
@@ -274,7 +284,7 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   route();
 }).catch(() => $('#app').innerHTML = '<div class="empty">Couldn\'t load the data.</div>');
 
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { prevHash = curHash; curHash = location.hash; route(); });
 
 function route() {
   if (!D) return;
@@ -388,13 +398,31 @@ function eloChart(hist) {
   const pk = pts.indexOf(Math.max(...pts));
   const base = H - (D.settings.start - lo) / (hi - lo) * H;
   const first = (evById[hist[0].e] || {}).date || '', last = (evById[hist[hist.length - 1].e] || {}).date || '';
-  return `<div class="chartcard"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Elo over time">
+  return `<div class="chartcard" id="chart" data-pts='${JSON.stringify(xy.map((q, i) => [+(q[0] / W * 100).toFixed(2), +(q[1] / H * 100).toFixed(2), pts[i]]))}'><div class="cw"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Elo over time">
     <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
     ${base > 0 && base < H ? `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#2e2757" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}
     <polygon points="0,${H} ${line} ${W},${H}" fill="url(#ar)"/>
     <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     <circle cx="${xy[pk][0]}" cy="${xy[pk][1]}" r="4" fill="var(--gold2)" vector-effect="non-scaling-stroke"/>
-  </svg><div class="axis"><span>${first}</span><span>Peak ${Math.max(...pts)} · dashed line = ${D.settings.start} start</span><span>${last}</span></div></div>`;
+  </svg><div class="cline" hidden></div><div class="cdot" hidden></div></div><div class="cread" id="cread">Tap the chart to see each event</div><div class="axis"><span>${first}</span><span>Peak ${Math.max(...pts)} · dashed line = ${D.settings.start} start</span><span>${last}</span></div></div>`;
+}
+
+function bindChart(hist) {
+  const c = $('#chart'); if (!c) return;
+  const pts = JSON.parse(c.dataset.pts), cw = c.querySelector('.cw'), dot = c.querySelector('.cdot'), ln = c.querySelector('.cline');
+  const show = i => {
+    const [x, y, v] = pts[i]; dot.hidden = ln.hidden = false;
+    dot.style.left = ln.style.left = x + '%'; dot.style.top = y + '%';
+    if (i === 0) { $('#cread').innerHTML = `Start · <b>${v}</b>`; return; }
+    const h = hist[i - 1], e = evById[h.e] || {}, d = h.end - h.start;
+    $('#cread').innerHTML = `<b>${esc(e.store || '')}</b> · ${e.date || ''} · ${h.rec.join('-')}${h.place ? ' · #' + h.place : ''} · <b>${h.end}</b> <span class="${d >= 0 ? 'pos' : 'neg'}">(${sign(d)})</span>`;
+  };
+  const pick = ev => {
+    const r = cw.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width * 100;
+    let best = 0; pts.forEach((q, i) => { if (Math.abs(q[0] - fx) < Math.abs(pts[best][0] - fx)) best = i; });
+    show(best);
+  };
+  cw.addEventListener('pointermove', pick); cw.addEventListener('pointerdown', pick);
 }
 
 function bindTable() {
@@ -547,7 +575,7 @@ function store(name) {
     .sort((a, b) => b.w - a.w || b.mw - a.mw).slice(0, 15);
   const rated = evs.filter(e => e.url).length;
   $('#app').innerHTML = `
-    <a class="back" href="#/results">← Store Legacy</a>
+    ${backLink('#/results', 'Store Legacy')}
     <div class="storehero st-${tier.replace(' ', '')}"><h2>${tier === 'Legendary' ? LEGEND + ' ' : ''}${esc(name)}</h2>
       <div class="pills"><span class="pill"><b>${tier === 'Below Standard' ? 'Other' : esc(tier)}</b> store</span>
       <span class="pill"><b>${evs.length}</b> Set Championships</span>
@@ -565,8 +593,11 @@ function store(name) {
         <td>${r.w}-${r.l}-${r.d}</td><td class="num">${pct(r.mw)}</td><td class="num hide-sm">${r.ev}</td><td class="num">${r.titles ? '👑 ' + r.titles : '–'}</td></tr>`).join('')}
       </tbody></table></div>` : '<div class="empty">Not enough matches yet.</div>'}`;
   bindTable();
+  bindBack();
   window.scrollTo(0, 0);
 }
+
+function fmtDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
 
 function lvTime(u) {
   const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC$/.exec(u || '');
@@ -620,8 +651,8 @@ function discordText(list) {
   return parts;
 }
 
-function copy(text) {
-  const done = () => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = 'Copied! Paste it into Discord'; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); };
+function copy(text, msg = 'Copied! Paste it into Discord') {
+  const done = () => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
   else fallback();
   function fallback() { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
@@ -674,9 +705,29 @@ function rivals(id) {
 }
 
 function nameOf(id) {
-  const p = D.leaderboard.find(x => String(x.id) === String(id));
+  const p = byId[id];
   return p ? p.name : 'Player ' + id;
 }
+
+// Back link that returns to wherever you came from on the site (falls back to the leaderboard)
+function backLink(fallback, fallbackLabel) {
+  const [, pg, arg] = (prevHash || '').split('/');
+  const labels = { leaderboard: 'Leaderboard', season: 'Season Ranking', results: 'Store Legacy', upcoming: 'Upcoming', player: arg ? nameOf(decodeURIComponent(arg)) : 'Back', store: arg ? decodeURIComponent(arg) : 'Back' };
+  const ok = prevHash && prevHash !== curHash && labels[pg];
+  return `<a class="back" href="${ok ? esc(prevHash) : fallback}" ${ok ? 'data-hback' : ''}>← ${esc(ok ? labels[pg] : fallbackLabel)}</a>`;
+}
+function bindBack() {
+  const b = document.querySelector('[data-hback]');
+  if (b) b.onclick = ev => { ev.preventDefault(); history.back(); };
+}
+
+function shareLink(title) {
+  const url = location.href;
+  if (navigator.share) navigator.share({ title, url }).catch(() => {});
+  else copy(url, 'Link copied!');
+}
+
+const winChance = (a, b) => 1 / (1 + Math.pow(10, (b - a) / D.settings.scale));
 
 function player(id) {
   const p = D.leaderboard.find(x => String(x.id) === String(id));
@@ -685,8 +736,9 @@ function player(id) {
   const opps = {};
   hist.forEach(h => h.rounds.forEach(r => opps[r[1]] = nameOf(r[1])));
   $('#app').innerHTML = `
-    <a class="back" href="#/leaderboard">← Leaderboard</a>
-    <div class="phead t-${tierOfElo(p.elo)}"><span class="prank">#${currentRanks()[p.id] || rankById[p.id]}</span><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}</div>
+    <div class="topline">${backLink('#/leaderboard', 'Leaderboard')}<button class="share" id="share" aria-label="Share this player">Share ↗</button></div>
+    <div class="phead t-${tierOfElo(p.elo)}"><span class="prank">#${currentRanks()[p.id] || rankById[p.id]}</span><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}
+      ${p.last ? `<div class="plast">Last played ${fmtDate(p.last)}${(currentRanks()[p.id] ? '' : ' · not on the active leaderboard')}</div>` : ''}</div>
     <div class="stats">
       ${[['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
@@ -717,6 +769,9 @@ function player(id) {
           </tbody></table></div></div></details>`;
     }).join('')}
     ${hist.length > 8 ? `<button class="btn ghost" id="moreev" style="width:100%">Show all ${hist.length} events</button>` : ''}`;
+  bindChart(D.history[id] || []);
+  $('#share').onclick = () => shareLink(p.name + ' · ' + D.title);
+  bindBack();
   const mb = $('#moreev'); if (mb) mb.onclick = () => { document.querySelectorAll('details.ev.more').forEach(x => x.classList.remove('more')); mb.remove(); };
   $('#opp').onchange = ev => {
     const oid = ev.target.value; const box = $('#h2h');
@@ -724,8 +779,11 @@ function player(id) {
     const rows = [];
     hist.forEach(h => h.rounds.forEach(r => { if (String(r[1]) === oid) rows.push({ e: evById[h.e] || {}, r }); }));
     const w = rows.filter(x => x.r[3] === 'W').length, l = rows.filter(x => x.r[3] === 'L').length;
-    box.innerHTML = `<div class="stat" style="margin-bottom:10px"><div class="k">vs ${esc(nameOf(oid))}</div>
+    const o = byId[oid], wc = o ? winChance(p.elo, o.elo) : null;
+    box.innerHTML = `<div class="stat h2hs" style="margin-bottom:10px"><div><div class="k">vs ${esc(nameOf(oid))}</div>
       <div class="v">${w}-${l}-${rows.length - w - l}</div></div>
+      ${wc != null ? `<div class="odds"><div class="k">Elo odds next match</div><div class="v"><span class="pos">${Math.round(wc * 100)}%</span> <span class="muted" style="font-size:14px">vs</span> <span class="neg">${100 - Math.round(wc * 100)}%</span></div>
+        <div class="wbar"><i style="width:${wc * 100}%"></i></div><div class="k" style="text-transform:none;letter-spacing:0;margin-top:4px">${p.elo} vs ${o.elo}</div></div>` : ''}</div>
       <div class="card scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Rd</th><th>Result</th></tr></thead><tbody>
       ${rows.map(x => `<tr><td>${x.e.date || ''}</td><td>${esc(x.e.store || '')}</td><td>${x.r[0]}</td>
         <td class="${x.r[3]}">${x.r[3]} ${x.r[4]}-${x.r[5]}</td></tr>`).join('')}</tbody></table></div>`;
