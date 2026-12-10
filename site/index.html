@@ -242,6 +242,7 @@ header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{backgrou
 .cread{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}.cread b{color:var(--text)}
 .h2hs{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start}.h2hs .odds{flex:1 1 200px}.h2hs .wbar{max-width:260px}
 .fill{height:4px;border-radius:2px;background:var(--line);margin-top:6px;max-width:220px;overflow:hidden}.fill i{display:block;height:100%;background:var(--win)}.fill.full i{background:var(--loss)}
+.pseason{flex-basis:100%;font-size:13px;color:var(--text);opacity:.9}.pseason b{color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -280,7 +281,7 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   d.leaderboard.forEach((p, i) => { rankById[p.id] = i + 1; byId[p.id] = p; });
   state.seasonMin = d.settings.season_min;
   const cur = d.current_set || d.sets[d.sets.length - 1];
-  state.season = seasonDefault(d, cur);
+  state.season = d._season = seasonDefault(d, cur);
   applyStyle(d.style || {}, cur);
   $('#title').textContent = d.title;
   const champs = d.events.filter(e => e.url).length;
@@ -316,7 +317,7 @@ function chips(values, current, key) {
 }
 
 function rankTable(rows, opts = {}) {
-  if (!rows.length) return '<div class="empty">No players match.</div>';
+  if (!rows.length) return '<div class="empty">No ranked players match.</div>';
   const mob = `<div class="card mlist">${rows.map(p => `<div class="mrow t-${tierOfElo(p.elo)}" data-p="${p.id}">
     <span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span>
     <div class="mid"><div class="mn">${esc(p.name)}</div><div class="ms">${p.w}-${p.l}-${p.d} · ${pct(p.mw)} · ${p.events} events</div></div>
@@ -462,6 +463,17 @@ function activeCutoff() {
   return d.toISOString().slice(0, 10);
 }
 
+// When searching, also list matching players that the current filters hide
+function hiddenMatches(list, ranked, why) {
+  const q = state.q.trim().toLowerCase(); if (!q) return '';
+  const inList = new Set(ranked.map(p => String(p.id)));
+  const extra = list.filter(p => !inList.has(String(p.id)) && p.name.toLowerCase().includes(q)).slice(0, 8);
+  if (!extra.length) return '';
+  return `<p class="count" style="margin-top:14px">Also matching, not ranked here (${why}):</p>
+    <div class="card">${extra.map(p => `<div class="mrow" data-p="${p.id}"><div class="mid"><div class="mn">${esc(p.name)}</div>
+      <div class="ms">${p.matches} matches${p.last ? ' · last played ' + fmtDate(p.last) : ''}</div></div><div class="me"><b>${p.elo}</b></div></div>`).join('')}</div>`;
+}
+
 function filterRows(list, min, useActive) {
   const cut = activeCutoff();
   const ranked = list.filter(p => p.matches >= min && (!useActive || (p.last && p.last >= cut))).map((p, i) => ({ ...p, _rank: i + 1 }));
@@ -478,7 +490,7 @@ function leaderboard() {
       <span class="lbl">Min matches</span>${chips([1, 5, 10], state.min, 'min')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${ranked.length} of ${D.leaderboard.length} players${state.active ? ' · active = played a Set Championship in the last 6 months' : ''}</p>
-    ${podium(ranked)}${rankTable(shown)}`;
+    ${podium(ranked)}${rankTable(shown)}${hiddenMatches(D.leaderboard, ranked, (state.active ? 'inactive or ' : '') + 'under ' + state.min + ' matches')}`;
   $('#act1').onclick = () => { state.active = true; leaderboard(); };
   $('#act0').onclick = () => { state.active = false; leaderboard(); };
   bindControls(leaderboard);
@@ -494,7 +506,7 @@ function season() {
       <span class="lbl">Min matches</span>${chips([1, 5, 10, 15], state.seasonMin, 'seasonMin')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${esc(state.season)} season · ${nEv} Set Championships · ${ranked.length} of ${list.length} players ranked. Everyone starts the set at ${D.settings.start}.</p>
-    ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) :
+    ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) + hiddenMatches(list, ranked, 'under ' + state.seasonMin + ' matches this set') :
       `<div class="empty">No ${esc(state.season)} Set Championships have been played yet.${(D.upcoming || []).length ? ` <a href="#/upcoming" style="color:var(--gold)">See upcoming Set Champs →</a>` : ''}</div>`}`;
   $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
   bindControls(season);
@@ -621,6 +633,13 @@ function store(name) {
   bindTable();
   bindBack();
   window.scrollTo(0, 0);
+}
+
+function seasonLine(id) {
+  const set = D._season, list = (D.seasons[set] || []);
+  const me = list.find(x => String(x.id) === String(id)); if (!me) return '';
+  const r = list.filter(x => x.matches >= D.settings.season_min).findIndex(x => String(x.id) === String(id)) + 1;
+  return `<a class="pseason" href="#/season/${encodeURIComponent(set)}">${esc(set)} season: ${r ? '<b>#' + r + '</b> · ' : ''}<b>${me.elo}</b> Elo · ${me.w}-${me.l}-${me.d}${r ? '' : ` · ${me.matches}/${D.settings.season_min} matches to rank`}</a>`;
 }
 
 function fmtDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
@@ -766,7 +785,7 @@ function player(id) {
   $('#app').innerHTML = `
     <div class="topline">${backLink('#/leaderboard', 'Leaderboard')}<button class="share" id="share" aria-label="Share this player">Share ↗</button></div>
     <div class="phead t-${tierOfElo(p.elo)}"><span class="prank">#${currentRanks()[p.id] || rankById[p.id]}</span><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}
-      ${p.last ? `<div class="plast">Last played ${fmtDate(p.last)}${(currentRanks()[p.id] ? '' : ' · not on the active leaderboard')}</div>` : ''}</div>
+      ${seasonLine(p.id)}${p.last ? `<div class="plast">Last played ${fmtDate(p.last)}${(currentRanks()[p.id] ? '' : ' · not on the active leaderboard')}</div>` : ''}</div>
     <div class="stats">
       ${[['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
