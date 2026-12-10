@@ -233,6 +233,10 @@ details.ev .inner{padding:0 16px 14px}
 .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 10px}.stat .v{font-size:18px}.phead{padding:12px 14px}.phead .prank{font-size:19px}
 header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:25px}.pod .medal{font-size:24px}.pod .pr{font-size:10px}.pod .crownimg{width:40px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
+.cw{position:relative;touch-action:pan-y;cursor:crosshair}
+.cdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 4px rgba(233,196,106,.25);pointer-events:none}
+.cline{position:absolute;top:0;bottom:0;width:1px;background:rgba(233,196,106,.35);pointer-events:none}
+.cread{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}.cread b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -305,7 +309,7 @@ function chips(values, current, key) {
 }
 
 function rankTable(rows, opts = {}) {
-  if (!rows.length) return '<div class="empty">No players match.</div>';
+  if (!rows.length) return '<div class="empty">No ranked players match.</div>';
   const mob = `<div class="card mlist">${rows.map(p => `<div class="mrow t-${tierOfElo(p.elo)}" data-p="${p.id}">
     <span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span>
     <div class="mid"><div class="mn">${esc(p.name)}</div><div class="ms">${p.w}-${p.l}-${p.d} · ${pct(p.mw)} · ${p.events} events</div></div>
@@ -394,13 +398,31 @@ function eloChart(hist) {
   const pk = pts.indexOf(Math.max(...pts));
   const base = H - (D.settings.start - lo) / (hi - lo) * H;
   const first = (evById[hist[0].e] || {}).date || '', last = (evById[hist[hist.length - 1].e] || {}).date || '';
-  return `<div class="chartcard"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Elo over time">
+  return `<div class="chartcard" id="chart" data-pts='${JSON.stringify(xy.map((q, i) => [+(q[0] / W * 100).toFixed(2), +(q[1] / H * 100).toFixed(2), pts[i]]))}'><div class="cw"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Elo over time">
     <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
     ${base > 0 && base < H ? `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#2e2757" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}
     <polygon points="0,${H} ${line} ${W},${H}" fill="url(#ar)"/>
     <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     <circle cx="${xy[pk][0]}" cy="${xy[pk][1]}" r="4" fill="var(--gold2)" vector-effect="non-scaling-stroke"/>
-  </svg><div class="axis"><span>${first}</span><span>Peak ${Math.max(...pts)} · dashed line = ${D.settings.start} start</span><span>${last}</span></div></div>`;
+  </svg><div class="cline" hidden></div><div class="cdot" hidden></div></div><div class="cread" id="cread">Tap the chart to see each event</div><div class="axis"><span>${first}</span><span>Peak ${Math.max(...pts)} · dashed line = ${D.settings.start} start</span><span>${last}</span></div></div>`;
+}
+
+function bindChart(hist) {
+  const c = $('#chart'); if (!c) return;
+  const pts = JSON.parse(c.dataset.pts), cw = c.querySelector('.cw'), dot = c.querySelector('.cdot'), ln = c.querySelector('.cline');
+  const show = i => {
+    const [x, y, v] = pts[i]; dot.hidden = ln.hidden = false;
+    dot.style.left = ln.style.left = x + '%'; dot.style.top = y + '%';
+    if (i === 0) { $('#cread').innerHTML = `Start · <b>${v}</b>`; return; }
+    const h = hist[i - 1], e = evById[h.e] || {}, d = h.end - h.start;
+    $('#cread').innerHTML = `<b>${esc(e.store || '')}</b> · ${e.date || ''} · ${h.rec.join('-')}${h.place ? ' · #' + h.place : ''} · <b>${h.end}</b> <span class="${d >= 0 ? 'pos' : 'neg'}">(${sign(d)})</span>`;
+  };
+  const pick = ev => {
+    const r = cw.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width * 100;
+    let best = 0; pts.forEach((q, i) => { if (Math.abs(q[0] - fx) < Math.abs(pts[best][0] - fx)) best = i; });
+    show(best);
+  };
+  cw.addEventListener('pointermove', pick); cw.addEventListener('pointerdown', pick);
 }
 
 function bindTable() {
@@ -412,6 +434,19 @@ function bindTable() {
 function activeCutoff() {
   const d = new Date(); d.setMonth(d.getMonth() - 6);
   return d.toISOString().slice(0, 10);
+}
+
+function fmtDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+
+// When searching, also list matching players that the current filters hide
+function hiddenMatches(list, ranked, why) {
+  const q = state.q.trim().toLowerCase(); if (!q) return '';
+  const inList = new Set(ranked.map(p => String(p.id)));
+  const extra = list.filter(p => !inList.has(String(p.id)) && p.name.toLowerCase().includes(q)).slice(0, 8);
+  if (!extra.length) return '';
+  return `<p class="count" style="margin-top:14px">Also matching, not ranked here (${why}):</p>
+    <div class="card">${extra.map(p => `<div class="mrow" data-p="${p.id}"><div class="mid"><div class="mn">${esc(p.name)}</div>
+      <div class="ms">${p.matches} matches${p.last ? ' · last played ' + fmtDate(p.last) : ''}</div></div><div class="me"><b>${p.elo}</b></div></div>`).join('')}</div>`;
 }
 
 function filterRows(list, min, useActive) {
@@ -430,7 +465,7 @@ function leaderboard() {
       <span class="lbl">Min matches</span>${chips([1, 5, 10], state.min, 'min')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${ranked.length} of ${D.leaderboard.length} players${state.active ? ' · active = played a Set Championship in the last 6 months' : ''}</p>
-    ${podium(ranked)}${rankTable(shown)}`;
+    ${podium(ranked)}${rankTable(shown)}${hiddenMatches(D.leaderboard, ranked, (state.active ? 'inactive or ' : '') + 'under ' + state.min + ' matches')}`;
   $('#act1').onclick = () => { state.active = true; leaderboard(); };
   $('#act0').onclick = () => { state.active = false; leaderboard(); };
   bindControls(leaderboard);
@@ -446,7 +481,7 @@ function season() {
       <span class="lbl">Min matches</span>${chips([1, 5, 10, 15], state.seasonMin, 'seasonMin')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${esc(state.season)} season · ${nEv} Set Championships · ${ranked.length} of ${list.length} players ranked. Everyone starts the set at ${D.settings.start}.</p>
-    ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) :
+    ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) + hiddenMatches(list, ranked, 'under ' + state.seasonMin + ' matches this set') :
       `<div class="empty">No ${esc(state.season)} Set Championships have been played yet.${(D.upcoming || []).length ? ` <a href="#/upcoming" style="color:var(--gold)">See upcoming Set Champs →</a>` : ''}</div>`}`;
   $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
   bindControls(season);
@@ -723,6 +758,7 @@ function player(id) {
           </tbody></table></div></div></details>`;
     }).join('')}
     ${hist.length > 8 ? `<button class="btn ghost" id="moreev" style="width:100%">Show all ${hist.length} events</button>` : ''}`;
+  bindChart(D.history[id] || []);
   const mb = $('#moreev'); if (mb) mb.onclick = () => { document.querySelectorAll('details.ev.more').forEach(x => x.classList.remove('more')); mb.remove(); };
   $('#opp').onchange = ev => {
     const oid = ev.target.value; const box = $('#h2h');
