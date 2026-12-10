@@ -169,7 +169,14 @@ h3 a.storelink:hover{color:var(--gold)}
 .mrow .me{text-align:right;flex:none}
 .mrow .me b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.badge{display:flex;gap:11px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.badge .brow,.badge summary{display:flex;gap:11px;align-items:center;min-height:44px}
+.badge summary{cursor:pointer;list-style:none}.badge summary::-webkit-details-marker{display:none}
+.badge .bx{flex:1;min-width:0}.badge .bt,.badge .bs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge .chev{flex:none;color:var(--muted);font-size:13px;transition:transform .15s}
+.badge[open]{grid-column:1/-1}.badge[open] .chev{transform:rotate(180deg)}
+.badge .blist{list-style:none;margin:10px 0 2px;padding:8px 0 0;border-top:1px solid var(--line);display:grid;gap:6px;font-size:13px}
+.badge .blist li{display:flex;justify-content:space-between;gap:12px}.badge .blist li span:last-child{text-align:right;font-size:12px}
 .badge .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;
   background:radial-gradient(circle at 35% 30%,#4a3d8f,#221c47);border:2px solid var(--bc,#5b518f)}
 .badge.gold{--bc:#e9c46a;border-color:rgba(233,196,106,.45);background:linear-gradient(180deg,rgba(233,196,106,.09),var(--panel))}
@@ -336,27 +343,40 @@ function reigning() {
 
 function achievements(p) {
   const hist = D.history[p.id] || [], out = [];
-  const add = (ic, t, sub, tier = '') => out.push({ ic, t, sub, tier });
+  // list: optional detail items; badges with 2+ items collapse into a tap-to-expand list
+  const add = (ic, t, sub, tier = '', list = null) => out.push({ ic, t, sub, tier, list });
   const pid = String(p.id);
-  reigning().filter(e => e.champion && String(e.champion.id) === pid)
-    .forEach(e => add('🏰', `Reigning Champion · ${e.store}`, `Won the ${e.set} Set Championship · holds the title until dethroned`, 'gold'));
-  const wins = D.events.filter(e => e.champion && String(e.champion.id) === pid);
-  if (wins.length) add('👑', wins.length > 1 ? `Set Champion ×${wins.length}` : 'Set Champion',
-    wins.sort(byNewest).map(e => `${e.store} (${e.set})`).join(' · '), 'gold');
+  const reign = reigning().filter(e => e.champion && String(e.champion.id) === pid).sort(byNewest);
+  if (reign.length === 1) add('🏰', `Reigning Champion · ${reign[0].store}`, `Holds the ${reign[0].set} title until dethroned`, 'gold');
+  else if (reign.length) add('🏰', `Reigning Champion ×${reign.length}`, 'Holds these titles until dethroned', 'gold',
+    reign.map(e => ({ a: e.store, b: e.set })));
+  const wins = D.events.filter(e => e.champion && String(e.champion.id) === pid).sort(byNewest);
+  if (wins.length === 1) add('👑', 'Set Champion', `${wins[0].store} · ${wins[0].set}`, 'gold');
+  else if (wins.length) add('👑', `Set Champion ×${wins.length}`, `${wins.length} Set Championship wins`, 'gold',
+    wins.map(e => ({ a: e.store, b: e.set })));
   const und = hist.filter(h => h.rec[1] === 0 && h.rounds.length >= 3).sort((x, y) => byNewest(evById[x.e] || {}, evById[y.e] || {}));
-  if (und.length) add('🛡️', und.length > 1 ? `Undefeated ×${und.length}` : 'Undefeated',
-    und.map(h => { const e = evById[h.e] || {}; return `${e.store} (${h.rec.join('-')})`; }).join(' · '), 'silver');
-  D.sets.slice().reverse().forEach(set => {
+  const ue = h => evById[h.e] || {};
+  if (und.length === 1) add('🛡️', 'Undefeated', `${ue(und[0]).store} · went ${und[0].rec.join('-')}`, 'silver');
+  else if (und.length) add('🛡️', `Undefeated ×${und.length}`, `${und.length} events without a loss`, 'silver',
+    und.map(h => ({ a: ue(h).store, b: `${ue(h).set || ''} · ${h.rec.join('-')}` })));
+  const s1 = D.sets.slice().reverse().filter(set => {
     const top = (D.seasons[set] || []).filter(x => x.matches >= D.settings.season_min)[0];
-    if (top && String(top.id) === pid) add('⭐', `Season #1 · ${set}`, set === D.sets[D.sets.length - 1] ? `Currently leading the ${set} Season Ranking` : `Finished first in the ${set} Season Ranking`, 'gold');
+    return top && String(top.id) === pid;
   });
+  const cur = D.sets[D.sets.length - 1];
+  if (s1.length === 1) add('⭐', 'Season #1', s1[0] === cur ? `Leading the ${cur} Season Ranking` : `Finished first in ${s1[0]}`, 'gold');
+  else if (s1.length) add('⭐', `Season #1 ×${s1.length}`, `Topped ${s1.length} Season Rankings`, 'gold',
+    s1.map(set => ({ a: set, b: set === cur ? 'Currently leading' : 'Finished first' })));
   const ink = [100, 75, 50, 25].find(n => p.events >= n);
   if (ink) add('🖋️', `Inkcaster ${ink}`, `${p.events} Set Championships played`, ink >= 75 ? 'gold' : ink >= 50 ? 'silver' : 'bronze');
   const r = currentRanks()[p.id];
-  if (r && r <= 10) add('🏆', 'Top 10 Leaderboard', `Currently #${r} on the overall leaderboard`, r <= 3 ? 'gold' : 'silver');
+  if (r && r <= 10) add('🏆', 'Top 10 Leaderboard', `Currently #${r} overall`, r <= 3 ? 'gold' : 'silver');
   if (!out.length) return '';
-  return `<h4>Achievements</h4><div class="ach">${out.map(a => `<div class="badge ${a.tier}"><div class="ic">${a.ic}</div>
-    <div><div class="bt">${esc(a.t)}</div><div class="bs">${esc(a.sub)}</div></div></div>`).join('')}</div>`;
+  const body = a => `<div class="ic">${a.ic}</div><div class="bx"><div class="bt">${esc(a.t)}</div><div class="bs">${esc(a.sub)}</div></div>`;
+  return `<h4>Achievements</h4><div class="ach">${out.map(a => a.list
+    ? `<details class="badge ${a.tier}"><summary>${body(a)}<span class="chev" aria-hidden="true">▾</span></summary>
+       <ul class="blist">${a.list.map(i => `<li><span>${esc(i.a)}</span><span class="muted">${esc(i.b)}</span></li>`).join('')}</ul></details>`
+    : `<div class="badge ${a.tier}"><div class="brow">${body(a)}</div></div>`).join('')}</div>`;
 }
 
 function eloChart(hist) {
