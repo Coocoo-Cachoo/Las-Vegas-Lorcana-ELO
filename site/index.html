@@ -241,6 +241,7 @@ header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{backgrou
 .cline{position:absolute;top:0;bottom:0;width:1px;background:rgba(233,196,106,.35);pointer-events:none}
 .cread{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}.cread b{color:var(--text)}
 .h2hs{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start}.h2hs .odds{flex:1 1 200px}.h2hs .wbar{max-width:260px}
+.fill{height:4px;border-radius:2px;background:var(--line);margin-top:6px;max-width:220px;overflow:hidden}.fill i{display:block;height:100%;background:var(--win)}.fill.full i{background:var(--loss)}
 </style>
 </head>
 <body>
@@ -683,7 +684,9 @@ function upcoming() {
       return `${hdr}<a class="ucard" href="${esc(e.url)}" target="_blank" rel="noopener">
         <div class="ucal"><div class="m">${fmt(e.start, { month: 'short' }).toUpperCase()}</div><div class="d">${fmt(e.start, { day: 'numeric' })}</div><div class="w">${fmt(e.start, { weekday: 'short' })}</div></div>
         <div class="uinfo"><h3>${esc(e.store)}</h3>
-          <div class="meta">${fmt(e.start, { hour: 'numeric', minute: '2-digit' })} · ${esc(e.set)}</div></div>
+          <div class="meta">${fmt(e.start, { hour: 'numeric', minute: '2-digit' })} · ${esc(e.set)}${e.city && !/^las vegas$/i.test(e.city.trim()) ? ' · ' + esc(e.city) : ''}</div>
+          ${e.capacity || e.registered ? `<div class="meta"><span class="spots ${full ? 'full' : ''}">${full ? 'Full · ' : ''}${spots(e)}</span>${closed && !full ? ' · <span class="closed">Registration closed</span>' : ''}</div>` : ''}
+          ${e.capacity ? `<div class="fill ${full ? 'full' : ''}"><i style="width:${Math.min(100, (e.registered || 0) / e.capacity * 100)}%"></i></div>` : ''}</div>
         <span class="ugo">Play Hub ↗</span></a>`;
     }).join('')}`;
   document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => copy(parts[+b.dataset.part]));
