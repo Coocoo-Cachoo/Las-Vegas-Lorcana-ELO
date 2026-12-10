@@ -384,6 +384,25 @@ function achievements(p) {
   if (s1.length === 1) add('⭐', 'Season #1', s1[0] === cur ? `Leading the ${cur} Season Ranking` : `Finished first in ${s1[0]}`, 'gold');
   else if (s1.length) add('⭐', `Season #1 ×${s1.length}`, `Topped ${s1.length} Season Rankings`, 'gold',
     s1.map(set => ({ a: set, b: set === cur ? 'Currently leading' : 'Finished first' })));
+  // Giant Slayer: wins over someone rated 350+ higher at the time
+  const upsets = [];
+  hist.forEach(h => h.rounds.forEach(r => {
+    if (r[3] !== 'W') return;
+    const gap = r[2] - (r[6] - r[7]);
+    if (gap >= 350) upsets.push({ gap, opp: r[1], e: evById[h.e] || {} });
+  }));
+  upsets.sort((x, y) => y.gap - x.gap);
+  if (upsets.length) add('🗡️', upsets.length > 1 ? `Giant Slayer ×${upsets.length}` : 'Giant Slayer',
+    `Biggest upset: beat ${nameOf(upsets[0].opp)} (+${Math.round(upsets[0].gap)} Elo)`, upsets[0].gap >= 450 ? 'gold' : 'silver',
+    upsets.length > 1 ? upsets.slice(0, 10).map(u => ({ a: nameOf(u.opp), b: `+${Math.round(u.gap)} · ${u.e.store || ''}` })) : null);
+  // Hot Streak: longest run of match wins in a row (IDs don't break it)
+  let run = 0, best = 0;
+  hist.forEach(h => h.rounds.forEach(r => { if (r[3] === 'ID') return; run = r[3] === 'W' ? run + 1 : 0; best = Math.max(best, run); }));
+  if (best >= 8) add('🔥', `Hot Streak ${best}`, `${best} match wins in a row`, best >= 12 ? 'gold' : best >= 10 ? 'silver' : 'bronze');
+  // Store Tour: Set Championships played at 10+ different stores
+  const stores = [...new Set(hist.map(h => (evById[h.e] || {}).store).filter(Boolean))].sort();
+  if (stores.length >= 10) add('🗺️', `Store Tour ${stores.length}`, `Played Set Champs at ${stores.length} different stores`, stores.length >= 15 ? 'gold' : stores.length >= 13 ? 'silver' : 'bronze',
+    stores.map(n => ({ a: n, b: hist.filter(h => (evById[h.e] || {}).store === n).length + ' events' })));
   const ink = [100, 75, 50, 25].find(n => p.events >= n);
   if (ink) add('🖋️', `Inkcaster ${ink}`, `${p.events} Set Championships played`, ink >= 75 ? 'gold' : ink >= 50 ? 'silver' : 'bronze');
   const r = currentRanks()[p.id];
