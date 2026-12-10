@@ -80,6 +80,15 @@ MANUAL_RESULTS = [
     },
 ]
 
+# Set Championships run on Melee (before Play Hub). Shown in each store's
+# legacy with a Melee tag, NOT counted toward Elo. Fields: store (Play Hub
+# store name), set, champion; optional date (YYYY-MM-DD), players, record
+# (e.g. "5-0-1") and url (the Melee page).
+MELEE_RESULTS = [
+    # {"store": "Commander Games LV", "set": "Ursula's Return", "date": "2024-06-01",
+    #  "players": 24, "champion": "Coocoo", "record": "5-1-0", "url": "https://melee.gg/Tournament/View/..."},
+]
+
 # Store tiers set by hand, overriding the estimate (e.g. a prerelease Play Hub
 # doesn't show). Values: "Legendary", "Standard" or "Below Standard".
 STORE_TIER_OVERRIDES = {

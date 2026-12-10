@@ -122,6 +122,8 @@ header.hero .setname{font:700 11px Inter;letter-spacing:.14em;text-transform:upp
 .uinfo .meta{font-size:13px;color:var(--muted)}
 .ugo{flex:none;font-weight:600;color:var(--gold);font-size:13px}
 .uday .rel{background:var(--pop,var(--gold));color:#1b1530;border-radius:6px;padding:1px 7px;margin-right:4px;letter-spacing:.06em}
+.mtag{display:inline-block;vertical-align:1px;margin-left:6px;font:800 9px/1 Inter;letter-spacing:.06em;color:#fff;
+  background:linear-gradient(90deg,#c81e1e,#f26b1d);padding:3px 6px 2px;border-radius:3px;transform:skewX(-12deg)}
 .closed{color:var(--muted);font-style:italic}
 .ach{align-items:start}
 .spots{white-space:nowrap;font-weight:600;color:var(--text)}.spots.full{color:var(--loss)}
@@ -399,7 +401,7 @@ function leaderboard() {
     <div class="bar lbbar"><div class="chips">
       <button class="chip ${state.active ? 'on' : ''}" id="act1">Active only</button>
       <button class="chip ${state.active ? '' : 'on'}" id="act0">All players</button></div>
-      <span class="lbl">Min matches</span>${chips([1, 3, 5, 10, 20], state.min, 'min')}
+      <span class="lbl">Min matches</span>${chips([1, 5, 10], state.min, 'min')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${ranked.length} of ${D.leaderboard.length} players${state.active ? ' · active = played a Set Championship in the last 6 months' : ''}</p>
     ${podium(ranked)}${rankTable(shown)}`;
@@ -415,7 +417,7 @@ function season() {
   $('#app').innerHTML = `
     <div class="bar lbbar sbar"><select id="set">${D.sets.slice().reverse().map(s =>
       `<option ${s === state.season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
-      <span class="lbl">Min matches</span>${chips([1, 5, 10, 15, 20], state.seasonMin, 'seasonMin')}
+      <span class="lbl">Min matches</span>${chips([1, 5, 10, 15], state.seasonMin, 'seasonMin')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
     <p class="count">${esc(state.season)} season · ${nEv} Set Championships · ${ranked.length} of ${list.length} players ranked. Everyone starts the set at ${D.settings.start}.</p>
     ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) :
@@ -446,9 +448,12 @@ function standingsTable(e) {
     </tbody></table></div>`;
 }
 
+const meleeTag = e => e.melee ? ` <span class="mtag" title="Run on Melee, before Play Hub. Not counted toward Elo.">MELEE</span>` : '';
+
 function metaLine(e) {
   const bits = [e.date, esc(e.set), e.players ? e.players + ' players' : null,
-    e.url ? `<a href="${e.url}" target="_blank" rel="noopener" class="muted" style="white-space:nowrap">Play Hub ↗</a>` : null].filter(Boolean);
+    e.url ? `<a href="${e.url}" target="_blank" rel="noopener" class="muted" style="white-space:nowrap">Play Hub ↗</a>` : null,
+    typeof e.melee === 'string' ? `<a href="${esc(e.melee)}" target="_blank" rel="noopener" class="muted" style="white-space:nowrap">Melee ↗</a>` : null].filter(Boolean);
   return bits.join(' · ');
 }
 
@@ -487,7 +492,7 @@ function results() {
           <div class="card scroll" style="margin-top:8px"><table>
             <thead><tr><th>Set</th><th class="num">Players</th><th>Champion &amp; Score</th></tr></thead><tbody>
             ${st.evs.map((e, ei) => `<tr class="leg" data-box="ls-${si}-${ei}">
-              <td>${esc(e.set)}${e.date ? `<div class="muted" style="font-size:12px">${e.date}</div>` : ''}</td>
+              <td>${esc(e.set)}${meleeTag(e)}${e.date ? `<div class="muted" style="font-size:12px">${e.date}</div>` : ''}</td>
               <td class="num">${e.players ?? '–'}</td>
               <td><span class="name">${e.champion ? esc(e.champion.name) : '–'}</span>${e.champion && e.champion.rec ? ` <span class="muted">${esc(e.champion.rec)}</span>` : ''}
                 <span class="muted" style="font-size:12px"> ▾</span></td></tr>
@@ -530,7 +535,7 @@ function store(name) {
       <span class="pill"><b>${Object.keys(rec).length}</b> players</span></div></div>
     <h4>Champions timeline</h4>
     <div class="tl">${evs.map((e, i) => `<div class="ti ${i === 0 ? 'cur' : ''}">
-      <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b> · ${metaLine(e).replace(esc(e.set) + ' · ', '')}</div>
+      <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b>${meleeTag(e)} · ${metaLine(e).replace(esc(e.set) + ' · ', '')}</div>
       ${e.champion ? champLink(e.champion, i === 0 ? 'Reigning Champion' : 'Champion') : '<p class="note">No champion recorded.</p>'}
       ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}</div>`).join('')}</div>
     <h4>Store leaderboard</h4>
@@ -587,7 +592,7 @@ function discordText(list) {
   const lines = list.map(e => {
     const day = fmt(e.start, { weekday: 'short', month: 'short', day: 'numeric' });
     const time = fmt(e.start, { hour: 'numeric', minute: '2-digit' });
-    return `**${day}** · ${time} · **${e.store}** · ${money(e.cost)}\n<${e.url}>`;
+    return `**${day}** · ${time} · **${e.store}**\n<${e.url}>`;
   });
   const parts = []; let cur = head;
   lines.forEach(l => { if ((cur + '\n\n' + l).length > 1900) { parts.push(cur); cur = l; } else cur += '\n\n' + l; });
@@ -621,7 +626,7 @@ function upcoming() {
       return `${hdr}<a class="ucard" href="${esc(e.url)}" target="_blank" rel="noopener">
         <div class="ucal"><div class="m">${fmt(e.start, { month: 'short' }).toUpperCase()}</div><div class="d">${fmt(e.start, { day: 'numeric' })}</div><div class="w">${fmt(e.start, { weekday: 'short' })}</div></div>
         <div class="uinfo"><h3>${esc(e.store)}</h3>
-          <div class="meta">${fmt(e.start, { hour: 'numeric', minute: '2-digit' })} · ${esc(e.set)} · ${money(e.cost)} · <span class="spots ${full ? 'full' : ''}">${full ? 'Full' : spots(e)}</span>${closed && !full ? ` · <span class="closed">Online sign-up closed</span>` : ''}</div></div>
+          <div class="meta">${fmt(e.start, { hour: 'numeric', minute: '2-digit' })} · ${esc(e.set)}</div></div>
         <span class="ugo">Play Hub ↗</span></a>`;
     }).join('')}`;
   document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => copy(parts[+b.dataset.part]));

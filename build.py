@@ -241,6 +241,22 @@ def main():
             "standings": [],
         })
 
+    for i, m in enumerate(getattr(config, "MELEE_RESULTS", [])):
+        cid = by_name.get(m["champion"].lower())
+        results.append({
+            "id": f"melee-{i}",
+            "name": f"{m['set']} Set Championship",
+            "date": m.get("date"),
+            "set": m["set"],
+            "store": m["store"],
+            "players": m.get("players"),
+            "url": None,
+            "melee": m.get("url") or True,
+            "note": None,
+            "champion": {"id": cid, "name": m["champion"], "rank": 1, "rec": m.get("record")},
+            "standings": [],
+        })
+
     tiers_path = os.path.join(HERE, "data", "store_tiers.json")
     store_tiers = {}
     if os.path.exists(tiers_path):
