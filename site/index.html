@@ -363,9 +363,12 @@ function podium(ranked) {
   return `<div class="podium">${card(ranked[1], 2)}${card(ranked[0], 1)}${card(ranked[2], 3)}</div>`;
 }
 
+// Elo numbers are shown only for players on the public ladder (default view: active, 10+ matches, top LADDER)
+function showsElo(id) { return !!currentRanks()[id]; }
 function currentRanks() {
+  if (currentRanks.cache) return currentRanks.cache;
   const { ranked } = filterRows(D.leaderboard, 10, true);
-  const m = {}; ranked.forEach(p => m[p.id] = p._rank); return m;
+  const m = {}; ranked.forEach(p => m[p.id] = p._rank); return (currentRanks.cache = m);
 }
 
 function reigning() {
@@ -749,7 +752,8 @@ function ladderPath(p) {
   if (!p.last || p.last < cut) steps.push(`Play a <b>Set Championship</b> to count as active again${p.last ? ` (last played ${fmtDate(p.last)})` : ''}.`);
   if (ranked.length >= LADDER) {
     const need = ranked[LADDER - 1].elo - p.elo + 1;
-    if (need > 0) steps.push(`Gain <b>${need} Elo</b> to pass #${LADDER}, about <b>${Math.ceil(need / WIN_GAIN)} win${Math.ceil(need / WIN_GAIN) === 1 ? '' : 's'}</b> against evenly rated opponents (beating higher-rated players gets there faster).`);
+    const wins = Math.ceil(need / WIN_GAIN);
+    if (need > 0) steps.push(`Win about <b>${wins} more match${wins === 1 ? '' : 'es'}</b> against evenly rated opponents to pass #${LADDER} (beating higher-rated players gets there faster).`);
   }
   if (!steps.length) steps.push('Right on the edge: one good event should put you on the ladder.');
   return `<div class="path"><b>Path to the ladder</b> · only the top ${LADDER} are ranked${steps.map(s => `<p>${s}</p>`).join('')}</div>`;
@@ -772,13 +776,12 @@ function player(id) {
       return r ? `<div class="phead t-${tierOfElo(p.elo)}"><span class="prank">#${r}</span><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}</div>`
         : `<div class="phead t-Unranked"><h2 class="pname">${esc(p.name)}</h2><span class="tier Unranked">Unranked</span></div>${ladderPath(p)}`; })()}
     <div class="stats">
-      ${[['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
+      ${[...(showsElo(p.id) ? [['Elo', p.elo], ['Peak', p.peak]] : []), ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
          `<div class="stat ${k === 'Elo' ? 'hi' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
     </div>
     ${achievements(p)}
-    <h4>Elo over time</h4>
-    ${eloChart(D.history[id] || [])}
+    ${showsElo(p.id) ? `<h4>Elo over time</h4>${eloChart(D.history[id] || [])}` : ''}
     ${rivals(id)}
     <h4 id="h2hh">Head-to-head</h4>
     <div class="bar"><select id="opp"><option value="">Choose an opponent…</option>
@@ -786,18 +789,18 @@ function player(id) {
     </select></div><div id="h2h" class="h2h"></div>
     <h4>Event history</h4>
     ${hist.map((h, hi) => {
-      const e = evById[h.e] || {}; const d = h.end - h.start;
+      const e = evById[h.e] || {}; const d = h.end - h.start; const me = showsElo(p.id);
       return `<details class="ev ${hi >= 8 ? 'more' : ''}" style="margin-bottom:10px" ${hi === 0 ? 'open' : ''}>
         <summary><div class="place ${h.place === 1 ? 'first' : ''}">${h.place ? '#' + h.place : '–'}</div>
           <div class="grow"><h3>${esc(e.store || '')}</h3>
           <div class="meta">${e.date || ''} · ${esc(e.set || '')} · ${h.rec.join('-')} of ${e.players || '?'} players<span class="hide-sm"> · Opp avg ${h.opp ?? '–'}</span></div></div>
-          <div class="delta ${d >= 0 ? 'pos' : 'neg'}">${sign(d)}</div><span class="chev">▾</span></summary>
+          ${me ? `<div class="delta ${d >= 0 ? 'pos' : 'neg'}">${sign(d)}</div>` : ''}<span class="chev">▾</span></summary>
         <div class="inner"><div class="card scroll"><table>
-          <thead><tr><th>Rd</th><th>Opponent</th><th>Result</th><th class="num">Elo</th><th class="num">Δ</th></tr></thead><tbody>
+          <thead><tr><th>Rd</th><th>Opponent</th><th>Result</th>${me ? '<th class="num">Elo</th><th class="num">Δ</th>' : ''}</tr></thead><tbody>
           ${h.rounds.map(r => `<tr class="row" data-p="${r[1]}"><td>${r[0]}</td>
-            <td><span class="name">${esc(nameOf(r[1]))}</span> <span class="muted">(${r[2]})</span></td>
+            <td><span class="name">${esc(nameOf(r[1]))}</span> ${showsElo(r[1]) ? `<span class="muted">(${r[2]})</span>` : ''}</td>
             <td class="${r[3]}">${r[3] === 'ID' ? 'ID' : r[3] === 'W' ? 'WIN' : r[3] === 'L' ? 'LOSS' : 'DRAW'} ${r[4]}-${r[5]}</td>
-            <td class="num">${r[6]}</td><td class="num ${r[7] >= 0 ? 'pos' : 'neg'}">${sign(r[7])}</td></tr>`).join('')}
+            ${me ? `<td class="num">${r[6]}</td><td class="num ${r[7] >= 0 ? 'pos' : 'neg'}">${sign(r[7])}</td>` : ''}</tr>`).join('')}
           </tbody></table></div></div></details>`;
     }).join('')}
     ${hist.length > 8 ? `<button class="btn ghost" id="moreev" style="width:100%">Show all ${hist.length} events</button>` : ''}`;
