@@ -211,6 +211,13 @@ tr.row.t-Bronze td{background:transparent}
 .storehero.st-Legendary,.storehero.st-Standard{border-left:4px solid var(--sc);border-right:4px solid var(--sc)}
 .storehero.st-Legendary{--sc:#f2c14e}.storehero.st-Standard{--sc:#3fd0c9}
 h4.tierhead{color:var(--muted)}
+.tier.Unranked{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.t-Unranked{--tc:var(--line)}
+h4.unrh{margin:22px 0 4px}
+.ulist .mrow .ms{display:none}
+.mrow.ur .rb{color:var(--muted);font-weight:600}
+.path{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.path b{color:var(--text)}.path p{margin:4px 0 0;color:var(--muted);font-size:13px}
 details.ev.more{display:none}
 .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
 .chartcard svg{display:block;width:100%;height:180px}
@@ -265,12 +272,18 @@ const pct = x => (x * 100).toFixed(1) + '%';
 const sign = x => (x > 0 ? '+' : '') + x;
 const state = { active: true, min: 10, q: '', seasonMin: 10, season: null, resSet: 'All' };
 const evById = {};
+// Only the top LADDER players get a public rank. Everyone below is "Unranked",
+// listed in a random order (fixed for this page load) so the list never shows
+// who sits at the bottom.
+const LADDER = 50;
+const WIN_GAIN = 16; // Elo gained for a win against an evenly rated opponent (K/2)
+const shuffleKey = {};
 const rankById = {};
 
 fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   D = d;
   d.events.forEach(e => evById[e.id] = e);
-  d.leaderboard.forEach((p, i) => rankById[p.id] = i + 1);
+  d.leaderboard.forEach((p, i) => { rankById[p.id] = i + 1; shuffleKey[p.id] = Math.random(); });
   state.seasonMin = d.settings.season_min;
   const cur = d.current_set || d.sets[d.sets.length - 1];
   state.season = seasonDefault(d, cur);
@@ -321,6 +334,16 @@ function rankTable(rows, opts = {}) {
       <td class="rank"><span class="rb ${p._rank <= 3 ? 'r' + p._rank : ''}">#${p._rank}</span></td><td class="num elo">${p.elo}</td><td class="name">${esc(p.name)}${tierBadge(p.elo)}</td>
       <td>${p.w}-${p.l}-${p.d}</td><td class="num">${pct(p.mw)}</td><td class="num hide-sm">${pct(p.gw)}</td>
       <td class="num hide-sm">${p.events}</td><td class="num hide-sm">${p.peak}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function unrankedList(rows, total) {
+  if (!total) return '';
+  const head = `<h4 class="unrh">Unranked</h4>
+    <p class="count">${total} more player${total === 1 ? '' : 's'}. Only the top ${LADDER} are ranked; the rest are listed in random order. Tap a name to see what it takes to reach the ladder.</p>`;
+  if (!rows.length) return state.q.trim() ? '' : head;
+  return head + `<div class="card mlist ulist" style="display:block">${rows.map(p => `<div class="mrow ur" data-p="${p.id}">
+    <span class="rb">–</span><div class="mid"><div class="mn">${esc(p.name)}</div></div>
+    <div class="me"><span class="tier Unranked">Unranked</span></div></div>`).join('')}</div>`;
 }
 
 function tierOfElo(e) { return e >= 1900 ? 'Diamond' : e >= 1800 ? 'Platinum' : e >= 1700 ? 'Gold' : e >= 1600 ? 'Silver' : 'Bronze'; }
@@ -446,26 +469,29 @@ function hiddenMatches(list, ranked, why) {
   if (!extra.length) return '';
   return `<p class="count" style="margin-top:14px">Also matching, not ranked here (${why}):</p>
     <div class="card">${extra.map(p => `<div class="mrow" data-p="${p.id}"><div class="mid"><div class="mn">${esc(p.name)}</div>
-      <div class="ms">${p.matches} matches${p.last ? ' · last played ' + fmtDate(p.last) : ''}</div></div><div class="me"><b>${p.elo}</b></div></div>`).join('')}</div>`;
+      <div class="ms">${p.matches} matches${p.last ? ' · last played ' + fmtDate(p.last) : ''}</div></div><div class="me"><span class="tier Unranked">Unranked</span></div></div>`).join('')}</div>`;
 }
 
 function filterRows(list, min, useActive) {
   const cut = activeCutoff();
-  const ranked = list.filter(p => p.matches >= min && (!useActive || (p.last && p.last >= cut))).map((p, i) => ({ ...p, _rank: i + 1 }));
+  const pool = list.filter(p => p.matches >= min && (!useActive || (p.last && p.last >= cut))).map((p, i) => ({ ...p, _rank: i + 1 }));
+  const ranked = pool.slice(0, LADDER);
+  const unranked = pool.slice(LADDER).sort((a, b) => shuffleKey[a.id] - shuffleKey[b.id]);
   const q = state.q.trim().toLowerCase();
-  return { ranked, shown: q ? ranked.filter(p => p.name.toLowerCase().includes(q)) : ranked };
+  const match = p => p.name.toLowerCase().includes(q);
+  return { ranked, unranked, pool, shown: q ? ranked.filter(match) : ranked, shownU: q ? unranked.filter(match) : unranked };
 }
 
 function leaderboard() {
-  const { ranked, shown } = filterRows(D.leaderboard, state.min, state.active);
+  const { ranked, unranked, pool, shown, shownU } = filterRows(D.leaderboard, state.min, state.active);
   $('#app').innerHTML = `
     <div class="bar lbbar"><div class="chips">
       <button class="chip ${state.active ? 'on' : ''}" id="act1">Active only</button>
       <button class="chip ${state.active ? '' : 'on'}" id="act0">All players</button></div>
       <span class="lbl">Min matches</span>${chips([1, 5, 10], state.min, 'min')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
-    <p class="count">${ranked.length} of ${D.leaderboard.length} players${state.active ? ' · active = played a Set Championship in the last 6 months' : ''}</p>
-    ${podium(ranked)}${rankTable(shown)}${hiddenMatches(D.leaderboard, ranked, (state.active ? 'inactive or ' : '') + 'under ' + state.min + ' matches')}`;
+    <p class="count">Top ${ranked.length} ranked${state.active ? ' · active = played a Set Championship in the last 6 months' : ''}</p>
+    ${podium(ranked)}${rankTable(shown)}${unrankedList(shownU, unranked.length)}${hiddenMatches(D.leaderboard, pool, (state.active ? 'inactive or ' : '') + 'under ' + state.min + ' matches')}`;
   $('#act1').onclick = () => { state.active = true; leaderboard(); };
   $('#act0').onclick = () => { state.active = false; leaderboard(); };
   bindControls(leaderboard);
@@ -473,15 +499,15 @@ function leaderboard() {
 
 function season() {
   const list = D.seasons[state.season] || [];
-  const { ranked, shown } = filterRows(list, state.seasonMin, false);
+  const { ranked, unranked, pool, shown, shownU } = filterRows(list, state.seasonMin, false);
   const nEv = D.events.filter(e => e.set === state.season).length;
   $('#app').innerHTML = `
     <div class="bar lbbar sbar"><select id="set">${D.sets.slice().reverse().map(s =>
       `<option ${s === state.season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <span class="lbl">Min matches</span>${chips([1, 5, 10, 15], state.seasonMin, 'seasonMin')}
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
-    <p class="count">${esc(state.season)} season · ${nEv} Set Championships · ${ranked.length} of ${list.length} players ranked. Everyone starts the set at ${D.settings.start}.</p>
-    ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) + hiddenMatches(list, ranked, 'under ' + state.seasonMin + ' matches this set') :
+    <p class="count">${esc(state.season)} season · ${nEv} Set Championships · top ${ranked.length} ranked. Everyone starts the set at ${D.settings.start}.</p>
+    ${list.length ? podium(ranked) + rankTable(shown, { set: state.season }) + unrankedList(shownU, unranked.length) + hiddenMatches(list, pool, 'under ' + state.seasonMin + ' matches this set') :
       `<div class="empty">No ${esc(state.season)} Set Championships have been played yet.${(D.upcoming || []).length ? ` <a href="#/upcoming" style="color:var(--gold)">See upcoming Set Champs →</a>` : ''}</div>`}`;
   $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
   bindControls(season);
@@ -714,6 +740,21 @@ function rivals(id) {
   }).join('')}</div>`;
 }
 
+// What an unranked player needs to reach the public ladder (default view: active, 10+ matches)
+function ladderPath(p) {
+  const { ranked } = filterRows(D.leaderboard, 10, true);
+  const cut = activeCutoff();
+  const steps = [];
+  if (p.matches < 10) steps.push(`Play <b>${10 - p.matches} more match${10 - p.matches === 1 ? '' : 'es'}</b> (10 needed to be ranked).`);
+  if (!p.last || p.last < cut) steps.push(`Play a <b>Set Championship</b> to count as active again${p.last ? ` (last played ${fmtDate(p.last)})` : ''}.`);
+  if (ranked.length >= LADDER) {
+    const need = ranked[LADDER - 1].elo - p.elo + 1;
+    if (need > 0) steps.push(`Gain <b>${need} Elo</b> to pass #${LADDER}, about <b>${Math.ceil(need / WIN_GAIN)} win${Math.ceil(need / WIN_GAIN) === 1 ? '' : 's'}</b> against evenly rated opponents (beating higher-rated players gets there faster).`);
+  }
+  if (!steps.length) steps.push('Right on the edge: one good event should put you on the ladder.');
+  return `<div class="path"><b>Path to the ladder</b> · only the top ${LADDER} are ranked${steps.map(s => `<p>${s}</p>`).join('')}</div>`;
+}
+
 function nameOf(id) {
   const p = D.leaderboard.find(x => String(x.id) === String(id));
   return p ? p.name : 'Player ' + id;
@@ -727,7 +768,9 @@ function player(id) {
   hist.forEach(h => h.rounds.forEach(r => opps[r[1]] = nameOf(r[1])));
   $('#app').innerHTML = `
     <a class="back" href="#/leaderboard">← Leaderboard</a>
-    <div class="phead t-${tierOfElo(p.elo)}"><span class="prank">#${currentRanks()[p.id] || rankById[p.id]}</span><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}</div>
+    ${(() => { const r = currentRanks()[p.id];
+      return r ? `<div class="phead t-${tierOfElo(p.elo)}"><span class="prank">#${r}</span><h2 class="pname">${esc(p.name)}</h2>${tierBadge(p.elo)}</div>`
+        : `<div class="phead t-Unranked"><h2 class="pname">${esc(p.name)}</h2><span class="tier Unranked">Unranked</span></div>${ladderPath(p)}`; })()}
     <div class="stats">
       ${[['Elo', p.elo], ['Peak', p.peak], ['Record', `${p.w}-${p.l}-${p.d}`],
          ['MW%', pct(p.mw)], ['GW%', pct(p.gw)], ['Events', p.events]].map(([k, v]) =>
