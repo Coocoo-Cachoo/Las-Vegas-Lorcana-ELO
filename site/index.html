@@ -86,6 +86,15 @@ tr.leg:hover td{background:#211b45}
 h2.pname{font:700 26px Cinzel,serif;margin:4px 0 0;color:var(--text)}
 h4{margin:22px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .h2h{margin-top:10px}
+.h2hpick{position:relative;max-width:520px}
+.h2hpick input{width:100%}
+.opplist{margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.opplist:empty{display:none}
+.opplist button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 14px;
+  background:transparent;border:0;border-top:1px solid var(--line);color:var(--text);font:600 14px Inter;text-align:left;cursor:pointer}
+.opplist button:first-child{border-top:0}.opplist button:hover,.opplist button:focus-visible{background:var(--panel2);outline:none}
+.opplist button span{color:var(--muted);font-weight:500;font-size:12.5px;white-space:nowrap}
+.opplist .none{padding:12px 14px;color:var(--muted);font-size:13px}
 .empty{color:var(--muted);padding:24px;text-align:center}
 footer{margin-top:40px;color:var(--muted);font-size:12px;line-height:1.6}
 /* --- design refresh --- */
@@ -891,9 +900,8 @@ function player(id) {
     ${showsElo(p.id) ? `<h4>Elo over time</h4>${eloChart(D.history[id] || [])}` : ''}
     ${rivals(id)}
     <h4 id="h2hh">Head-to-head</h4>
-    <div class="bar"><select id="opp"><option value="">Choose an opponent…</option>
-      ${Object.entries(opps).sort((a, b) => a[1].localeCompare(b[1])).map(([oid, n]) => `<option value="${oid}">${esc(n)}</option>`).join('')}
-    </select></div><div id="h2h" class="h2h"></div>
+    <div class="h2hpick"><input type="search" id="oppq" placeholder="Search an opponent…" autocomplete="off" aria-label="Search an opponent">
+      <div id="oppl" class="opplist" role="listbox"></div></div><div id="h2h" class="h2h"></div>
     <h4>Event history</h4>
     ${hist.map((h, hi) => {
       const e = evById[h.e] || {}; const d = h.end - h.start; const me = showsElo(p.id);
@@ -913,8 +921,28 @@ function player(id) {
     ${hist.length > 8 ? `<button class="btn ghost" id="moreev" style="width:100%">Show all ${hist.length} events</button>` : ''}`;
   bindChart(D.history[id] || []);
   const mb = $('#moreev'); if (mb) mb.onclick = () => { document.querySelectorAll('details.ev.more').forEach(x => x.classList.remove('more')); mb.remove(); };
-  $('#opp').onchange = ev => {
-    const oid = ev.target.value; const box = $('#h2h');
+  // Head-to-head: searchable opponent picker (most-played opponents shown first)
+  const played = {};
+  hist.forEach(h => h.rounds.forEach(r => { const o = String(r[1]); played[o] = played[o] || { w: 0, l: 0, n: 0 }; played[o].n++;
+    if (r[3] === 'W') played[o].w++; else if (r[3] === 'L') played[o].l++; }));
+  const oppIds = Object.keys(opps).sort((a, b) => (played[b]?.n || 0) - (played[a]?.n || 0) || opps[a].localeCompare(opps[b]));
+  const qIn = $('#oppq'), list = $('#oppl');
+  const showList = () => {
+    const q = qIn.value.trim().toLowerCase();
+    const hits = oppIds.filter(o => !q || opps[o].toLowerCase().includes(q)).slice(0, q ? 12 : 6);
+    list.innerHTML = hits.length ? hits.map(o => `<button type="button" data-o="${o}">${esc(opps[o])}<span>${played[o] ? `${played[o].n} match${played[o].n === 1 ? '' : 'es'}` : ''}</span></button>`).join('')
+      : `<div class="none">No opponent matches “${esc(qIn.value)}”.</div>`;
+    list.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.o));
+  };
+  const pick = oid => { qIn.value = opps[oid] || nameOf(oid); list.innerHTML = ''; showH2H(String(oid)); };
+  qIn.onfocus = () => { qIn.select(); showList(); };
+  qIn.oninput = showList;
+  qIn.onkeydown = e => { if (e.key === 'Enter') { const b = list.querySelector('button'); if (b) { e.preventDefault(); pick(b.dataset.o); } }
+    if (e.key === 'Escape') list.innerHTML = ''; };
+  if (!window.h2hCloser) { window.h2hCloser = true;  // close the suggestions when tapping elsewhere (added once)
+    document.addEventListener('click', e => { const l = $('#oppl'); if (l && !e.target.closest('.h2hpick')) l.innerHTML = ''; }); }
+  function showH2H(oid) {
+    const box = $('#h2h');
     if (!oid) { box.innerHTML = ''; return; }
     const rows = [];
     hist.forEach(h => h.rounds.forEach(r => { if (String(r[1]) === oid) rows.push({ e: evById[h.e] || {}, r }); }));
@@ -924,9 +952,9 @@ function player(id) {
       <div class="card scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Rd</th><th>Result</th></tr></thead><tbody>
       ${rows.map(x => `<tr><td>${x.e.date || ''}</td><td>${esc(x.e.store || '')}</td><td>${x.r[0]}</td>
         <td class="${x.r[3]}">${x.r[3]} ${x.r[4]}-${x.r[5]}</td></tr>`).join('')}</tbody></table></div>`;
-  };
+  }
   document.querySelectorAll('.rival').forEach(c => c.onclick = () => {
-    const sel = $('#opp'); sel.value = c.dataset.r; sel.onchange({ target: sel });
+    pick(c.dataset.r);
     $('#h2hh').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   bindTable();
