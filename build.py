@@ -132,6 +132,58 @@ class Ladder:
         return out
 
 
+def season_rating(events, prior=None, iters=2000):
+    """Season Rating: every match of a set rated at once (order doesn't matter).
+
+    Finds the ratings that best explain all of the set's results on the same
+    win-chance curve as the overall Elo, with each player pulled toward 1500 as
+    if they had `prior` extra draws against a 1500 player (so a couple of hot
+    matches can't top the season on their own).
+    """
+    import math
+    prior = config.SEASON_PRIOR_DRAWS if prior is None else prior
+    games = []
+    for ev in events:
+        for rnd in ev["rounds"]:
+            for m in rnd["matches"]:
+                if m["bye"] or m.get("status") not in (None, "COMPLETE") or m["id_draw"] or m["double_loss"]:
+                    continue
+                a, b = m["p"][0], m["p"][1]
+                if m["draw"]:
+                    s = 0.5
+                elif m["winner"] == a:
+                    s = 1.0
+                elif m["winner"] == b:
+                    s = 0.0
+                else:
+                    continue
+                games.append((a, b, s))
+    players = {p for a, b, _ in games for p in (a, b)}
+    r = {p: float(config.START_RATING) for p in players}
+    step = config.SCALE / math.log(10)
+    for _ in range(iters):
+        grad = defaultdict(float)
+        hess = defaultdict(float)
+        for a, b, s in games:
+            ea = expected(r[a], r[b])
+            grad[a] += s - ea
+            grad[b] -= s - ea
+            v = ea * (1 - ea)
+            hess[a] += v
+            hess[b] += v
+        biggest = 0.0
+        for p in players:
+            ep = expected(r[p], config.START_RATING)
+            g = grad[p] + prior * (0.5 - ep)
+            h = hess[p] + prior * ep * (1 - ep)
+            move = 0.6 * step * g / h
+            r[p] += move
+            biggest = max(biggest, abs(move))
+        if biggest < 0.01:
+            break
+    return r
+
+
 def current_set():
     """Newest set whose wide release has happened (Las Vegas time)."""
     today = (datetime.now(timezone.utc) - timedelta(hours=8)).strftime("%Y-%m-%d")
@@ -174,6 +226,17 @@ def set_style(name):
     return style
 
 
+def season_table(ladder, evs, names):
+    """Season Ranking rows: records from the ladder, rating from Season Rating."""
+    rating = season_rating(evs)
+    rows = ladder.table(names)
+    for row in rows:
+        row["elo"] = round(rating.get(row["id"], config.START_RATING))
+        row.pop("peak", None)  # no peak: a Season Rating is recalculated as a whole
+    rows.sort(key=lambda x: -x["elo"])
+    return rows
+
+
 def main():
     events = []
     for path in glob.glob(os.path.join(EVENT_DIR, "*.json")):
@@ -190,10 +253,12 @@ def main():
         names.update(ev["players"])
 
     overall = Ladder()
-    seasons = defaultdict(Ladder)
+    seasons = defaultdict(Ladder)  # used for each season's records and stats
+    season_events = defaultdict(list)
     for ev in events:
         overall.play_event(ev)
         seasons[ev["set"]].play_event(ev)
+        season_events[ev["set"]].append(ev)
 
     cur = current_set()
     set_order = [s for s in config.SETS if s in seasons or s == cur] + sorted(s for s in seasons if s not in config.SETS)
@@ -276,14 +341,16 @@ def main():
         "settings": {
             "start": config.START_RATING, "k": config.K_FACTOR, "scale": config.SCALE,
             "k_new": config.K_NEW, "k_new_matches": config.K_NEW_MATCHES,
-            "season_min": config.SEASON_MIN_MATCHES,
+            "season_min": config.SEASON_MIN_MATCHES, "min_matches": config.MIN_MATCHES,
+            "ladder": config.LADDER, "season_ladder": config.SEASON_LADDER,
+            "season_prior": config.SEASON_PRIOR_DRAWS,
         },
         "sets": set_order,
         "current_set": cur,
         "style": set_style(cur),
         "upcoming": upcoming,
         "leaderboard": overall.table(names),
-        "seasons": {s: seasons[s].table(names) for s in set_order},
+        "seasons": {s: season_table(seasons[s], season_events[s], names) for s in set_order},
         "history": {str(p): h for p, h in overall.history.items()},
         "events": results,
     }
