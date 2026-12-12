@@ -23,8 +23,18 @@ def k_for(matches_played):
     """K for a player who has already played this many rated matches (on this ladder)."""
     return K_NEW if matches_played < K_NEW_MATCHES else K_FACTOR
 
-# Season Ranking default minimum matches.
-SEASON_MIN_MATCHES = 10
+# Minimum matches to be ranked (Leaderboard, Season Ranking and store leaderboards).
+MIN_MATCHES = 10
+SEASON_MIN_MATCHES = MIN_MATCHES
+
+# How many players get a public rank; everyone else is listed as Unranked.
+LADDER = 50          # Leaderboard
+SEASON_LADDER = 25   # Season Ranking
+
+# Season Rating: how strongly a season's ratings are pulled toward 1500, as a
+# number of extra draws against a 1500 player. 4 predicted held-out matches
+# best across six sets (Dec 2026).
+SEASON_PRIOR_DRAWS = 4
 
 # Set names, oldest to newest. Add each new set's name here when it releases.
 # Events are matched to a set by name; events whose name doesn't mention a set
