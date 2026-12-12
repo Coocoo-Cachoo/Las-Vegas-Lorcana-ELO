@@ -5,10 +5,23 @@ LATITUDE = 36.17
 LONGITUDE = -115.14
 RADIUS_MILES = 25
 
-# Elo settings (matches Packs.Ink's observed behavior).
+# Elo settings: FIDE-style K, converted to this site's rating scale.
+# FIDE uses K=40 for a player's first 30 games, then K=20 (on the standard 400
+# scale). On the 1130 scale that is about 113, then 56. A bigger K early gets
+# new players to their real level quickly; the lower K after that keeps
+# established ratings steadier. Back-tested on this site's own match history,
+# this predicted results far better than the old flat K=32.
 START_RATING = 1500
-K_FACTOR = 32
-SCALE = 1130  # standard Elo uses 400; Packs.Ink's numbers fit ~1130
+K_NEW = 113           # K for a player's first K_NEW_MATCHES rated matches
+K_NEW_MATCHES = 30
+K_FACTOR = 56         # K after that
+SCALE = 1130  # standard Elo uses 400; card-game Elo sites (MTG Elo Project, Elorcana, Packs.Ink) use ~1130:
+              # a 200-point gap = 60% win chance, which suits a game with more luck than chess
+
+
+def k_for(matches_played):
+    """K for a player who has already played this many rated matches (on this ladder)."""
+    return K_NEW if matches_played < K_NEW_MATCHES else K_FACTOR
 
 # Season Ranking default minimum matches.
 SEASON_MIN_MATCHES = 10

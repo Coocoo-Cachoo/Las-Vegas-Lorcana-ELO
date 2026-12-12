@@ -216,6 +216,11 @@ h4.tierhead{color:var(--muted)}
 h4.unrh{margin:22px 0 4px}
 .ulist .mrow .ms{display:none}
 .mrow.ur .rb{color:var(--muted);font-weight:600}
+.about h3{font:700 18px Cinzel,serif;color:var(--gold);margin:22px 0 8px}
+.about p,.about li{color:var(--text);line-height:1.55;font-size:14.5px}.about .muted{color:var(--muted)}
+.about ul{margin:6px 0 0;padding-left:20px}.about li{margin:4px 0}
+.about .card{margin:8px 0 4px}.about td,.about th{white-space:normal}
+.about .formula{font:600 13px ui-monospace,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);overflow-wrap:anywhere;line-height:1.6}
 .path{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .path b{color:var(--text)}.path p{margin:4px 0 0;color:var(--muted);font-size:13px}
 details.ev.more{display:none}
@@ -238,7 +243,7 @@ details.ev .inner{padding:0 16px 14px}
 .rival .rn{grid-column:1}.rival .rm{grid-column:1;grid-row:2;margin:0}.rival .rr{grid-column:2;grid-row:1/3;gap:8px}.rival .rr b{font-size:18px}.rival .wbar{grid-column:1/3;margin-top:6px}
 .lbbar>*{order:3}.lbbar>.chips:first-child,.sbar>select{order:0}.sbar>select{flex:1 1 100%}.lbbar #q{order:1;flex:1 1 100%}
 .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 10px}.stat .v{font-size:18px}.phead{padding:12px 14px}.phead .prank{font-size:19px}
-header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:25px}.pod .medal{font-size:24px}.pod .pr{font-size:10px}.pod .crownimg{width:40px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 9px;font-size:13px}.long{display:none}}
+header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:25px}.pod .medal{font-size:24px}.pod .pr{font-size:10px}.pod .crownimg{width:40px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 7px;font-size:12.5px}nav.tabs{gap:0}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
 .cw{position:relative;touch-action:pan-y;cursor:crosshair}
 .cdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 4px rgba(233,196,106,.25);pointer-events:none}
@@ -260,6 +265,7 @@ header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{backgrou
     <a href="#/season" data-tab="season">Season<span class="long"> Ranking</span></a>
     <a href="#/results" data-tab="results">Store<span class="long"> Legacy</span></a>
     <a href="#/upcoming" data-tab="upcoming">Upcoming</a>
+    <a href="#/about" data-tab="about">About</a>
   </nav>
   <main id="app"><div class="empty">Loading…</div></main>
   <footer id="foot"></footer>
@@ -276,7 +282,6 @@ const evById = {};
 // listed in a random order (fixed for this page load) so the list never shows
 // who sits at the bottom.
 const LADDER = 50;
-const WIN_GAIN = 16; // Elo gained for a win against an evenly rated opponent (K/2)
 const shuffleKey = {};
 const rankById = {};
 
@@ -291,8 +296,8 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   $('#title').textContent = d.title;
   const champs = d.events.filter(e => e.url).length;
   $('#foot').innerHTML = `Updated ${esc(lvTime(d.updated))} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
-    Elo: everyone starts at ${d.settings.start}; K=${d.settings.k}; rating scale ${d.settings.scale}; ratings update after every match.
-    Intentional draws and byes don't change ratings. Season Ranking restarts at ${d.settings.start} each set.<br>
+    Elo: everyone starts at ${d.settings.start}; K=${d.settings.k_new} for a player's first ${d.settings.k_new_matches} matches, then ${d.settings.k}; rating scale ${d.settings.scale}.
+    <a href="#/about" style="color:var(--gold)">How ratings work →</a><br>
     Results from Ravensburger Play Hub. Unofficial fan site, not affiliated with Disney or Ravensburger.`;
   route();
 }).catch(() => $('#app').innerHTML = '<div class="empty">Couldn\'t load the data.</div>');
@@ -304,7 +309,7 @@ function route() {
   const [, page, arg] = (location.hash || '#/leaderboard').split('/');
   const tab = page === 'player' ? 'leaderboard' : page === 'store' ? 'results' : (page || 'leaderboard');
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
-  const names = { leaderboard: 'Leaderboard', season: 'Season Ranking', results: 'Store Legacy', upcoming: 'Upcoming Set Champs' };
+  const names = { leaderboard: 'Leaderboard', season: 'Season Ranking', results: 'Store Legacy', upcoming: 'Upcoming Set Champs', about: 'How ratings work' };
   const sub = page === 'player' ? nameOf(decodeURIComponent(arg)) : page === 'store' ? decodeURIComponent(arg) : names[tab];
   document.title = (sub ? sub + ' · ' : '') + D.title;
   if (page === 'player') return player(decodeURIComponent(arg));
@@ -312,6 +317,7 @@ function route() {
   if (page === 'results') return results();
   if (page === 'store') return store(decodeURIComponent(arg));
   if (page === 'upcoming') return upcoming();
+  if (page === 'about') { about(); return window.scrollTo(0, 0); }
   leaderboard();
   window.scrollTo(0, 0);
 }
@@ -346,7 +352,9 @@ function unrankedList(rows, total) {
     <div class="me"><span class="tier Unranked">Unranked</span></div></div>`).join('')}</div>`;
 }
 
-function tierOfElo(e) { return e >= 1900 ? 'Diamond' : e >= 1800 ? 'Platinum' : e >= 1700 ? 'Gold' : e >= 1600 ? 'Silver' : 'Bronze'; }
+// Tier cutoffs, 125 points apart (ratings spread wider since the Dec 2026 switch to FIDE-style K).
+const ELO_TIERS = [['Diamond', 2100], ['Platinum', 1975], ['Gold', 1850], ['Silver', 1725]];
+function tierOfElo(e) { const t = ELO_TIERS.find(([, min]) => e >= min); return t ? t[0] : 'Bronze'; }
 function tierBadge(e) { const t = tierOfElo(e); return `<span class="tier ${t}" title="${t} tier">${t}</span>`; }
 
 function initials(n) {
@@ -697,6 +705,63 @@ function copy(text) {
   function fallback() { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
 }
 
+function about() {
+  const s = D.settings;
+  const pctOf = gap => Math.round(100 / (1 + Math.pow(10, -gap / s.scale)));
+  const ex = (k, gap, won) => { const e = 1 / (1 + Math.pow(10, -gap / s.scale)); return Math.round(k * ((won ? 1 : 0) - e)); };
+  const tierRows = [...ELO_TIERS, ['Bronze', null]].map(([t, min], i) =>
+    `<tr><td><span class="tier ${t}" style="margin-left:0">${t}</span></td><td>${min ? min + '+' : 'Below ' + ELO_TIERS[ELO_TIERS.length - 1][1]}</td></tr>`).join('');
+  $('#app').innerHTML = `<div class="about">
+    <p class="count">How the Las Vegas Lorcana Elo is calculated</p>
+
+    <h3>The basics</h3>
+    <p>Every player starts at <b>${s.start}</b>. Before each match, the ratings predict who should win. Afterwards, you gain points if you did better than predicted and lose points if you did worse. Beating a higher-rated player is worth a lot; losing to a lower-rated player costs a lot.</p>
+    <p>Ratings update after <b>every match</b>, in round order, Swiss rounds and top cut alike. Only the match result counts: a 2-0 and a 2-1 are worth the same.</p>
+
+    <h3>Win chances</h3>
+    <p>The rating gap sets each player's expected chance to win. This site uses the card-game standard (the same curve as the MTG Elo Project, Elorcana and Packs.Ink), where a <b>200-point gap = about a 60% favorite</b>. Chess Elo is much steeper; card games have more variance, so upsets are expected more often.</p>
+    <div class="card"><table><thead><tr><th>Rating gap</th><th>Favorite wins</th></tr></thead><tbody>
+      ${[0, 100, 200, 300, 400, 600].map(g => `<tr><td>${g} points</td><td>${pctOf(g)}%</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="formula">Expected = 1 / (1 + 10^((Opponent − You) / ${s.scale}))<br>New rating = Old rating + K × (Result − Expected)</div>
+    <p class="muted">Result is 1 for a win, 0 for a loss, ½ for a draw.</p>
+
+    <h3>K: how much one match can move you</h3>
+    <p>K is the most points a single match can swing your rating. It follows the FIDE (world chess) approach, converted to this rating scale:</p>
+    <div class="card"><table><thead><tr><th>Player</th><th>K</th><th>Even-match win</th></tr></thead><tbody>
+      <tr><td>First ${s.k_new_matches} matches</td><td><b>${s.k_new}</b></td><td>+${ex(s.k_new, 0, true)}</td></tr>
+      <tr><td>After ${s.k_new_matches} matches</td><td><b>${s.k}</b></td><td>+${ex(s.k, 0, true)}</td></tr>
+    </tbody></table></div>
+    <p><b>Why two speeds?</b> Everyone starts at ${s.start} whether they're brand new or a top player, so a new rating is just a guess. The bigger early K lets new players reach their real level in a handful of events instead of a year. Once the system knows you, a smaller K keeps your rating steadier, while still keeping up if you improve or fall off.</p>
+    <p class="muted">Example with K=${s.k}: beat someone 200 points above you and gain about ${ex(s.k, -200, true)}; lose to someone 200 points below you and drop about ${-ex(s.k, 200, false)}.</p>
+    <p class="muted">This setup was chosen by testing it against every Las Vegas Set Championship match so far: it predicted results far better than the flat K=32 the site used before (Dec 2026).</p>
+
+    <h3>What counts</h3>
+    <ul>
+      <li>Official <b>Set Championships</b> on Ravensburger Play Hub within 25 miles of Las Vegas.</li>
+      <li><b>Intentional draws, byes and double losses</b> don't change ratings. Other draws count as half a win.</li>
+      <li>Set Championships run on Melee, or missing from Play Hub, appear in Store Legacy but aren't rated.</li>
+      <li>Events with unreliable reported results may be left out.</li>
+    </ul>
+
+    <h3>Leaderboard</h3>
+    <ul>
+      <li>Ranked players need <b>${state.min}+ matches</b> and, with “Active only” on, a Set Championship in the <b>last 6 months</b>.</li>
+      <li>Only the <b>top ${LADDER}</b> are ranked. Everyone else is listed as Unranked in random order, with no rating shown.</li>
+    </ul>
+
+    <h3>Season Ranking</h3>
+    <p>Each set has its own separate ladder: everyone restarts at ${s.start} and gets the new-player K again for their first ${s.k_new_matches} matches of that set. Other sets don't affect it.</p>
+
+    <h3>Tiers</h3>
+    <div class="card"><table><thead><tr><th>Tier</th><th>Rating</th></tr></thead><tbody>${tierRows}</tbody></table></div>
+    <p class="muted">Cutoffs are 125 points apart, set so only the very top of the ladder reaches Diamond and the tiers get wider toward Bronze.</p>
+
+    <h3>Store tiers</h3>
+    <p class="muted">Legendary / Standard store labels are estimated from public Play Hub activity using Ravensburger's published requirements. They aren't official.</p>
+  </div>`;
+}
+
 function upcoming() {
   const list = (D.upcoming || []).slice().sort((a, b) => a.start.localeCompare(b.start));
   if (!list.length) { $('#app').innerHTML = '<div class="empty">No upcoming Set Championships are listed on Play Hub yet. Check back soon.</div>'; return; }
@@ -752,7 +817,8 @@ function ladderPath(p) {
   if (!p.last || p.last < cut) steps.push(`Play a <b>Set Championship</b> to count as active again${p.last ? ` (last played ${fmtDate(p.last)})` : ''}.`);
   if (ranked.length >= LADDER) {
     const need = ranked[LADDER - 1].elo - p.elo + 1;
-    const wins = Math.ceil(need / WIN_GAIN);
+    const s = D.settings, k = p.matches < s.k_new_matches ? s.k_new : s.k;
+    const wins = Math.ceil(need / (k / 2)); // an even match is worth K/2
     if (need > 0) steps.push(`Win about <b>${wins} more match${wins === 1 ? '' : 'es'}</b> against evenly rated opponents to pass #${LADDER} (beating higher-rated players gets there faster).`);
   }
   if (!steps.length) steps.push('Right on the edge: one good event should put you on the ladder.');

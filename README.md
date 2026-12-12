@@ -10,13 +10,16 @@ Community Elo leaderboard for Disney Lorcana **Set Championships** in the Las Ve
 Click any player for their profile, head-to-head and event-by-event rating changes.
 
 ## How ratings work
-- Everyone starts at **1500**; **K = 32**; rating scale **1130** (standard Elo uses 400). This reproduces Packs.Ink's Chicagoland Elo.
+- Everyone starts at **1500**; rating scale **1130** (standard Elo uses 400; 200 points = a 60% favorite, the card-game standard also used by MTG Elo Project, Elorcana and Packs.Ink).
+- **FIDE-style K**: K = **113** for a player's first **30** rated matches, then **56** (FIDE's 40 → 20, converted to the 1130 scale). Each ladder counts matches separately, so the new-player K applies again at the start of every Season Ranking.
+- Tiers: Diamond 2100+, Platinum 1975+, Gold 1850+, Silver 1725+, Bronze below.
+- The site's **About** tab explains all of this for players.
 - Ratings update after **every match**, in round order (Swiss and top cut).
 - Intentional draws and byes don't change ratings. Game margin (2-0 vs 2-1) doesn't matter.
 - Only official Set Championships count: Play Hub gives each set's SCs their own event template, which is how they're detected.
 
 ## How it updates
-GitHub Actions (`.github/workflows/update.yml`) runs every Monday morning, and whenever you press **Actions → Update Elo → Run workflow**:
+GitHub Actions (`.github/workflows/update.yml`) runs every night, on every push, and whenever you press **Actions → Update Elo → Run workflow**:
 1. `fetch.py` pulls finished SCs within 25 miles of Las Vegas and saves new ones under `data/events/`.
 2. `build.py` recalculates all ratings into `site/data.json`.
 3. The `site/` folder is published to GitHub Pages.
