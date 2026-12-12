@@ -29,6 +29,7 @@ class Ladder:
         self.stats = defaultdict(lambda: {"w": 0, "l": 0, "d": 0, "gw": 0, "gl": 0, "events": 0})
         self.history = defaultdict(list)
         self.last = {}
+        self.rated = defaultdict(int)  # rated matches played (decides each player's K)
 
     def play_event(self, ev):
         before = {}
@@ -62,8 +63,11 @@ class Ladder:
                     da = db = 0.0
                 else:
                     ea = expected(ra, rb)
-                    da = config.K_FACTOR * (sa - ea)
-                    db = config.K_FACTOR * ((1 - sa) - (1 - ea))
+                    # Each player uses their own K (higher while they're new), FIDE-style.
+                    da = config.k_for(self.rated[a]) * (sa - ea)
+                    db = config.k_for(self.rated[b]) * ((1 - sa) - (1 - ea))
+                    self.rated[a] += 1
+                    self.rated[b] += 1
                 self.rating[a] = ra + da
                 self.rating[b] = rb + db
 
@@ -271,6 +275,7 @@ def main():
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "settings": {
             "start": config.START_RATING, "k": config.K_FACTOR, "scale": config.SCALE,
+            "k_new": config.K_NEW, "k_new_matches": config.K_NEW_MATCHES,
             "season_min": config.SEASON_MIN_MATCHES,
         },
         "sets": set_order,
