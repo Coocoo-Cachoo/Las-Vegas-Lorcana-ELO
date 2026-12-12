@@ -280,7 +280,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = x => (x * 100).toFixed(1) + '%';
 const sign = x => (x > 0 ? '+' : '') + x;
-const state = { active: true, q: '', season: null, resSet: 'All' };
+const state = { q: '', season: null, resSet: 'All' };
 const evById = {};
 // Everyone needs MIN matches to be ranked (fixed site-wide, no selector).
 let MIN = 10, SEASON_LADDER = 25;
@@ -358,10 +358,10 @@ function rankTable(rows, opts = {}) {
 function unrankedList(rows, total, ladder = LADDER) {
   if (!total) return '';
   const head = `<h4 class="unrh">Unranked</h4>
-    <p class="count">${total} more player${total === 1 ? '' : 's'}, listed in random order. Only the top ${ladder} with ${MIN}+ matches are ranked.${ladder === LADDER ? ' Tap a name to see what it takes to reach the ladder.' : ''}</p>`;
+    <p class="count">${total} more player${total === 1 ? '' : 's'}, listed in random order. Only the top ${ladder}${ladder === LADDER ? ' active players' : ''} with ${MIN}+ matches are ranked.${ladder === LADDER ? ' Tap a name to see what it takes to reach the ladder.' : ''}</p>`;
   if (!rows.length) return state.q.trim() ? '' : head;
   return head + `<div class="card mlist ulist" style="display:block">${rows.map(p => `<div class="mrow ur" data-p="${p.id}">
-    <span class="rb">–</span><div class="mid"><div class="mn">${esc(p.name)}</div>${p.matches < MIN ? `<div class="ms why">Not enough matches (${p.matches} of ${MIN})</div>` : ''}</div>
+    <span class="rb">–</span><div class="mid"><div class="mn">${esc(p.name)}</div>${p._why ? `<div class="ms why">${esc(p._why)}</div>` : ''}</div>
     <div class="me"><span class="tier Unranked">Unranked</span></div></div>`).join('')}</div>`;
 }
 
@@ -485,42 +485,32 @@ function activeCutoff() {
 
 function fmtDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
 
-// When searching, also list matching players that the current filters hide
-function hiddenMatches(list, ranked, why) {
-  const q = state.q.trim().toLowerCase(); if (!q) return '';
-  const inList = new Set(ranked.map(p => String(p.id)));
-  const extra = list.filter(p => !inList.has(String(p.id)) && p.name.toLowerCase().includes(q)).slice(0, 8);
-  if (!extra.length) return '';
-  return `<p class="count" style="margin-top:14px">Also matching, not ranked here (${why}):</p>
-    <div class="card">${extra.map(p => `<div class="mrow" data-p="${p.id}"><div class="mid"><div class="mn">${esc(p.name)}</div>
-      <div class="ms">${p.matches} matches${p.last ? ' · last played ' + fmtDate(p.last) : ''}</div></div><div class="me"><span class="tier Unranked">Unranked</span></div></div>`).join('')}</div>`;
-}
 
-// Ranked = top `ladder` with MIN+ matches. Unranked = everyone else in the pool
-// (outside the ladder, or short on matches), in one random order.
+// Ranked = top `ladder` players with MIN+ matches (and, with useActive, a Set
+// Championship in the last 6 months). Everyone else is Unranked, in one random
+// order, with a reason when they aren't eligible (short on matches / inactive).
+function isActive(p) { return !!(p.last && p.last >= activeCutoff()); }
 function filterRows(list, useActive, ladder = LADDER) {
-  const cut = activeCutoff();
-  const pool = list.filter(p => !useActive || (p.last && p.last >= cut));
-  const eligible = pool.filter(p => p.matches >= MIN).map((p, i) => ({ ...p, _rank: i + 1 }));
+  const ok = p => p.matches >= MIN && (!useActive || isActive(p));
+  const eligible = list.filter(ok).map((p, i) => ({ ...p, _rank: i + 1 }));
+  const why = p => [p.matches < MIN && `Not enough matches (${p.matches} of ${MIN})`,
+    useActive && !isActive(p) && `Inactive${p.last ? ' · last played ' + fmtDate(p.last) : ''}`].filter(Boolean).join(' · ');
   const ranked = eligible.slice(0, ladder);
-  const unranked = eligible.slice(ladder).concat(pool.filter(p => p.matches < MIN))
+  const unranked = eligible.slice(ladder).concat(list.filter(p => !ok(p)).map(p => ({ ...p, _why: why(p) })))
     .sort((a, b) => (shuffleKey[a.id] ?? 0) - (shuffleKey[b.id] ?? 0));
+  const pool = eligible;
   const q = state.q.trim().toLowerCase();
   const match = p => p.name.toLowerCase().includes(q);
   return { ranked, unranked, pool, shown: q ? ranked.filter(match) : ranked, shownU: q ? unranked.filter(match) : unranked };
 }
 
 function leaderboard() {
-  const { ranked, unranked, pool, shown, shownU } = filterRows(D.leaderboard, state.active);
+  const { ranked, unranked, shown, shownU } = filterRows(D.leaderboard, true);
   $('#app').innerHTML = `
-    <div class="bar lbbar"><div class="chips">
-      <button class="chip ${state.active ? 'on' : ''}" id="act1">Active only</button>
-      <button class="chip ${state.active ? '' : 'on'}" id="act0">All players</button></div>
+    <div class="bar lbbar">
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
-    ${facts([[`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches to be ranked'], state.active && ['Active', '= a Set Championship in the last 6 months']], [['How ratings work ›', '#/about']])}
-    ${podium(ranked)}${rankTable(shown)}${unrankedList(shownU, unranked.length)}${hiddenMatches(D.leaderboard, pool, 'inactive')}`;
-  $('#act1').onclick = () => { state.active = true; leaderboard(); };
-  $('#act0').onclick = () => { state.active = false; leaderboard(); };
+    ${facts([[`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches to be ranked'], ['Active', '= a Set Championship in the last 6 months']], [['How ratings work ›', '#/about']])}
+    ${podium(ranked)}${rankTable(shown)}${unrankedList(shownU, unranked.length)}`;
   bindControls(leaderboard);
 }
 
@@ -761,8 +751,9 @@ function about() {
 
     <h3>Leaderboard</h3>
     <ul>
-      <li>You need <b>${MIN}+ matches</b> to be ranked. With “Active only” on, you also need a Set Championship in the <b>last 6 months</b>.</li>
-      <li>Only the <b>top ${LADDER}</b> are ranked. Everyone else, including players still short on matches, is listed as Unranked in random order, with no rating shown.</li>
+      <li>To be ranked you need <b>${MIN}+ matches</b> and a Set Championship in the <b>last 6 months</b>.</li>
+      <li>Only the <b>top ${LADDER}</b> are ranked. Everyone else is listed as Unranked in random order, with no rating shown, and the reason if they aren't eligible yet (not enough matches, or inactive).</li>
+      <li>Ratings don't decay. An inactive player whose rating would still make the top ${LADDER} sees their estimated rank on their profile; it becomes real as soon as they play a Set Championship.</li>
     </ul>
 
     <h3>Season Ranking: Season Rating</h3>
@@ -831,9 +822,20 @@ function rivals(id) {
 }
 
 // What an unranked player needs to reach the public ladder (default view: active, 10+ matches)
+// Where an inactive player's current rating would rank among active players, if inside the ladder
+function wouldRank(p) {
+  if (p.matches < MIN || isActive(p)) return null;
+  const { ranked } = filterRows(D.leaderboard, true);
+  const r = ranked.filter(x => x.elo > p.elo).length + 1;
+  return r <= LADDER ? r : null;
+}
+
 function ladderPath(p) {
   const { ranked } = filterRows(D.leaderboard, true);
   const cut = activeCutoff();
+  const est = wouldRank(p);
+  if (est) return `<div class="path"><b>Inactive</b> · last played ${fmtDate(p.last)}
+    <p>Their current rating would rank about <b>#${est}</b> after playing a <b>Set Championship</b> (Leaderboard ranks need one in the last 6 months).</p></div>`;
   const steps = [];
   if (p.matches < MIN) steps.push(`Play <b>${MIN - p.matches} more match${MIN - p.matches === 1 ? '' : 'es'}</b> (${MIN} needed to be ranked).`);
   if (!p.last || p.last < cut) steps.push(`Play a <b>Set Championship</b> to count as active again${p.last ? ` (last played ${fmtDate(p.last)})` : ''}.`);
