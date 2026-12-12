@@ -178,17 +178,24 @@ h3 a.storelink:hover{color:var(--gold)}
 .mrow .ms{font-size:12px;color:var(--muted);margin-top:1px}
 .mrow .me{text-align:right;flex:none}
 .mrow .me b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
-.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .badge{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
 .badge .brow,.badge summary{display:flex;gap:11px;align-items:center;min-height:44px}
 .badge summary{cursor:pointer;list-style:none}.badge summary::-webkit-details-marker{display:none}
-.badge .bx{flex:1;min-width:0}.badge .bt,.badge .bs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge .chev{flex:none;color:var(--muted);font-size:13px;transition:transform .15s}
-.badge[open]{grid-column:1/-1}.badge[open] .chev{transform:rotate(180deg)}
+.badge .bx{flex:1;min-width:0}.badge .bt,.badge .bs{overflow-wrap:break-word;line-height:1.3}
+.badge .more{flex:none;display:inline-flex;align-items:center;gap:4px;font:600 12px Inter;color:var(--bc,var(--gold));
+  border:1px solid color-mix(in srgb,var(--bc,var(--gold)) 55%,transparent);background:color-mix(in srgb,var(--bc,var(--gold)) 12%,transparent);
+  border-radius:999px;padding:5px 9px 5px 11px}
+.badge .more svg{width:14px;height:14px;transition:transform .15s}
+.badge summary:hover .more{background:color-mix(in srgb,var(--bc,var(--gold)) 22%,transparent)}
+.badge summary:focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:8px}
+.badge[open] .more svg{transform:rotate(180deg)}
+.badge[open]{grid-column:1/-1}
 .badge .blist{list-style:none;margin:10px 0 2px;padding:8px 0 0;border-top:1px solid var(--line);display:grid;gap:6px;font-size:13px}
 .badge .blist li{display:flex;justify-content:space-between;gap:12px}.badge .blist li span:last-child{text-align:right;font-size:12px}
-.badge .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;
+.badge .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--bc,#b9a4d9);
   background:radial-gradient(circle at 35% 30%,#4a3d8f,#221c47);border:2px solid var(--bc,#5b518f)}
+.badge .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .badge.gold{--bc:#e9c46a;border-color:rgba(233,196,106,.45);background:linear-gradient(180deg,rgba(233,196,106,.09),var(--panel))}
 .badge.silver{--bc:#c9cde0}.badge.bronze{--bc:#d08b55}
 .badge .bt{font-weight:700;font-size:14px}.badge .bs{font-size:12px;color:var(--muted)}
@@ -398,40 +405,50 @@ function reigning() {
   return Object.values(latest);
 }
 
+// Achievement icons (line art, tinted by the badge's tier color)
+const ICONS = {
+  castle: '<svg viewBox="0 0 24 24"><path d="M4 21V9l2 1V7h2v2h2V7h4v2h2V7h2v3l2-1v12z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M12 3v4M12 3l3 1.2L12 5.4"/></svg>',
+  crown: '<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  quill: '<svg viewBox="0 0 24 24"><path d="M20 4c-6 0-11 4-13 11l-2 5"/><path d="M20 4c0 6-4 10-10 11"/><path d="M9 11h5"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/><path d="M12 14v4M8 21h8M9 18h6"/></svg>',
+};
+
 function achievements(p) {
   const hist = D.history[p.id] || [], out = [];
   // list: optional detail items; badges with 2+ items collapse into a tap-to-expand list
   const add = (ic, t, sub, tier = '', list = null) => out.push({ ic, t, sub, tier, list });
   const pid = String(p.id);
+  const one = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  // Every badge tied to specific events gets a dropdown, even with one item, so no detail is ever cut off.
   const reign = reigning().filter(e => e.champion && String(e.champion.id) === pid).sort(byNewest);
-  if (reign.length === 1) add('🏰', `Reigning Champion · ${reign[0].store}`, `Holds the ${reign[0].set} title until dethroned`, 'gold');
-  else if (reign.length) add('🏰', `Reigning Champion ×${reign.length}`, 'Holds these titles until dethroned', 'gold',
-    reign.map(e => ({ a: e.store, b: e.set })));
+  if (reign.length) add('castle', reign.length === 1 ? 'Reigning Champ' : `Reigning Champ ×${reign.length}`,
+    `Holds ${reign.length === 1 ? 'this title' : 'these titles'} until dethroned`, 'gold', reign.map(e => ({ a: e.store, b: e.set })));
   const wins = D.events.filter(e => e.champion && String(e.champion.id) === pid).sort(byNewest);
-  if (wins.length === 1) add('👑', 'Set Champion', `${wins[0].store} · ${wins[0].set}`, 'gold');
-  else if (wins.length) add('👑', `Set Champion ×${wins.length}`, `${wins.length} Set Championship wins`, 'gold',
-    wins.map(e => ({ a: e.store, b: e.set })));
+  if (wins.length) add('crown', wins.length === 1 ? 'Set Champion' : `Set Champion ×${wins.length}`,
+    one(wins.length, 'Set Championship win'), 'gold', wins.map(e => ({ a: e.store, b: e.set })));
   const und = hist.filter(h => h.rec[1] === 0 && h.rounds.length >= 3).sort((x, y) => byNewest(evById[x.e] || {}, evById[y.e] || {}));
   const ue = h => evById[h.e] || {};
-  if (und.length === 1) add('🛡️', 'Undefeated', `${ue(und[0]).store} · went ${und[0].rec.join('-')}`, 'silver');
-  else if (und.length) add('🛡️', `Undefeated ×${und.length}`, `${und.length} events without a loss`, 'silver',
-    und.map(h => ({ a: ue(h).store, b: `${ue(h).set || ''} · ${h.rec.join('-')}` })));
+  if (und.length) add('shield', und.length === 1 ? 'Undefeated' : `Undefeated ×${und.length}`,
+    `${one(und.length, 'event')} without a loss`, 'silver', und.map(h => ({ a: ue(h).store, b: `${ue(h).set || ''} · ${h.rec.join('-')}` })));
   const s1 = D.sets.slice().reverse().filter(set => {
     const top = (D.seasons[set] || []).filter(x => x.matches >= MIN)[0];
     return top && String(top.id) === pid;
   });
   const cur = D.sets[D.sets.length - 1];
-  if (s1.length === 1) add('⭐', 'Season #1', s1[0] === cur ? `Leading the ${cur} Season Ranking` : `Finished first in ${s1[0]}`, 'gold');
-  else if (s1.length) add('⭐', `Season #1 ×${s1.length}`, `Topped ${s1.length} Season Rankings`, 'gold',
+  if (s1.length) add('star', s1.length === 1 ? 'Season #1' : `Season #1 ×${s1.length}`,
+    s1.length === 1 && s1[0] === cur ? 'Leading the current Season Ranking' : `Topped ${one(s1.length, 'Season Ranking')}`, 'gold',
     s1.map(set => ({ a: set, b: set === cur ? 'Currently leading' : 'Finished first' })));
   const ink = [100, 75, 50, 25].find(n => p.events >= n);
-  if (ink) add('🖋️', `Inkcaster ${ink}`, `${p.events} Set Championships played`, ink >= 75 ? 'gold' : ink >= 50 ? 'silver' : 'bronze');
+  if (ink) add('quill', `Inkcaster ${ink}`, `${p.events} Set Championships played`, ink >= 75 ? 'gold' : ink >= 50 ? 'silver' : 'bronze');
   const r = currentRanks()[p.id];
-  if (r && r <= 10) add('🏆', 'Top 10 Leaderboard', `Currently #${r} overall`, r <= 3 ? 'gold' : 'silver');
+  if (r && r <= 10) add('trophy', 'Top 10 Leaderboard', `Currently #${r} overall`, r <= 3 ? 'gold' : 'silver');
   if (!out.length) return '';
-  const body = a => `<div class="ic">${a.ic}</div><div class="bx"><div class="bt">${esc(a.t)}</div><div class="bs">${esc(a.sub)}</div></div>`;
+  const body = a => `<div class="ic" aria-hidden="true">${ICONS[a.ic] || ''}</div><div class="bx"><div class="bt">${esc(a.t)}</div><div class="bs">${esc(a.sub)}</div></div>`;
+  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   return `<h4>Achievements</h4><div class="ach">${out.map(a => a.list
-    ? `<details class="badge ${a.tier}"><summary>${body(a)}<span class="chev" aria-hidden="true">▾</span></summary>
+    ? `<details class="badge ${a.tier}"><summary>${body(a)}<span class="more">${a.list.length === 1 ? 'Details' : 'View ' + a.list.length}${chev}</span></summary>
        <ul class="blist">${a.list.map(i => `<li><span>${esc(i.a)}</span><span class="muted">${esc(i.b)}</span></li>`).join('')}</ul></details>`
     : `<div class="badge ${a.tier}"><div class="brow">${body(a)}</div></div>`).join('')}</div>`;
 }
@@ -585,7 +602,7 @@ function results() {
         <h3>${st.tier === 'Legendary' ? LEGEND + ' ' : ''}<a class="storelink" href="#/store/${encodeURIComponent(st.name)}">${esc(st.name)} <span class="muted" style="font-size:13px">›</span></a></h3>
         <div class="meta">${metaLine(cur)}</div>
         ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ''}
-        ${cur.champion ? champLink(cur.champion, 'Reigning Champion') : ''}
+        ${cur.champion ? champLink(cur.champion, 'Reigning Champ') : ''}
         <div class="btns">
           ${cur.standings.length ? `<button class="toggle" data-box="cur-${si}" data-label="standings">Show standings ▾</button>` : ''}
           <button class="toggle" data-box="leg-${si}" data-label="Legacy">Legacy ▾</button>
@@ -639,7 +656,7 @@ function store(name) {
     <h4>Champions timeline</h4>
     <div class="tl">${evs.map((e, i) => `<div class="ti ${i === 0 ? 'cur' : ''}">
       <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b>${meleeTag(e)} · ${metaLine(e).replace(esc(e.set) + ' · ', '')}</div>
-      ${e.champion ? champLink(e.champion, i === 0 ? 'Reigning Champion' : 'Champion') : '<p class="note">No champion recorded.</p>'}
+      ${e.champion ? champLink(e.champion, i === 0 ? 'Reigning Champ' : 'Champion') : '<p class="note">No champion recorded.</p>'}
       ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}</div>`).join('')}</div>
     <h4>Store leaderboard</h4>
     ${facts([['Best records', 'here'], [`${MIN}+`, 'matches'], [rated, rated === 1 ? 'rated event' : 'rated events']])}
