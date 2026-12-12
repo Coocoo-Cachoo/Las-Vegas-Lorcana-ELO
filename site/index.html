@@ -49,6 +49,10 @@ input[type=search]{flex:1 1 180px}
 .fact{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;line-height:1.2;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
 .fact b{color:var(--gold2);font-weight:700}
 a.fact{color:var(--gold);text-decoration:none}a.fact:hover{border-color:var(--gold)}
+.fact .sm{display:none}
+@media (max-width:600px){.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px}
+  .fact{justify-content:center;padding:8px 10px}.fact .lg{display:none}.fact .sm{display:inline}
+  .facts>:last-child:nth-child(odd){grid-column:1/-1}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -345,8 +349,10 @@ function route() {
 }
 
 // Small rule/stat pills under a page's controls: facts([['Top 50', 'ranked'], ...], [['How it works ›', '#/about']])
+// Each item: [bold, text, shorter text for phones (optional)]; links: [text, href, shorter text]
 function facts(items, links = []) {
-  return `<div class="facts">${items.filter(Boolean).map(([b, t]) => `<span class="fact"><b>${b}</b>${t ? esc(t) : ''}</span>`).join('')}${links.map(([t, href]) => `<a class="fact" href="${href}">${esc(t)}</a>`).join('')}</div>`;
+  const txt = (t, sm) => sm ? `<span class="lg">${esc(t)}</span><span class="sm">${esc(sm)}</span>` : esc(t || '');
+  return `<div class="facts">${items.filter(Boolean).map(([b, t, sm]) => `<span class="fact"><b>${b}</b>${txt(t, sm)}</span>`).join('')}${links.map(([t, href, sm]) => `<a class="fact" href="${href}">${txt(t, sm)}</a>`).join('')}</div>`;
 }
 
 function chips(values, current, key) {
@@ -374,7 +380,7 @@ function rankTable(rows, opts = {}) {
 function unrankedList(rows, total, ladder = LADDER) {
   if (!total) return '';
   const head = `<h4 class="unrh">Unranked</h4>
-    <p class="count">${total} more player${total === 1 ? '' : 's'}, listed in random order. Only the top ${ladder}${ladder === LADDER ? ' active players' : ''} with ${MIN}+ matches are ranked.${ladder === LADDER ? ' Tap a name to see what it takes to reach the ladder.' : ''}</p>`;
+    <p class="count">${total} more player${total === 1 ? '' : 's'}. Only the top ${ladder}${ladder === LADDER ? ' active players' : ''} with ${MIN}+ matches are ranked.${ladder === LADDER ? ' Tap a name to see what it takes to reach the ladder.' : ''}</p>`;
   if (!rows.length) return state.q.trim() ? '' : head;
   return head + `<div class="card mlist ulist" style="display:block">${rows.map(p => `<div class="mrow ur" data-p="${p.id}">
     <span class="rb">–</span><div class="mid"><div class="mn">${esc(p.name)}</div>${p._why ? `<div class="ms why">${esc(p._why)}</div>` : ''}</div>
@@ -535,7 +541,7 @@ function leaderboard() {
   $('#app').innerHTML = `
     <div class="bar lbbar">
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
-    ${facts([[`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches to be ranked'], ['Active', '= a Set Championship in the last 6 months']], [['How ratings work ›', '#/about']])}
+    ${facts([[`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches to be ranked', 'matches'], ['Active', '= a Set Championship in the last 6 months', 'in last 6 months']], [['How ratings work ›', '#/about', 'How it works ›']])}
     ${podium(ranked)}${rankTable(shown)}${unrankedList(shownU, unranked.length)}`;
   bindControls(leaderboard);
 }
@@ -548,7 +554,7 @@ function season() {
     <div class="bar lbbar sbar"><select id="set">${D.sets.slice().reverse().map(s =>
       `<option ${s === state.season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
-    ${facts([[nEv, nEv === 1 ? 'Set Championship' : 'Set Championships'], [`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches this set to be ranked']], [['Season Rating ›', '#/about']])}
+    ${facts([[nEv, nEv === 1 ? 'Set Championship' : 'Set Championships', nEv === 1 ? 'Set Champ' : 'Set Champs'], [`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches this set to be ranked', 'matches']], [['Season Rating ›', '#/about']])}
     ${list.length ? podium(ranked) + rankTable(shown, { set: state.season, season: true }) + unrankedList(shownU, unranked.length, SEASON_LADDER) :
       `<div class="empty">No ${esc(state.season)} Set Championships have been played yet.${(D.upcoming || []).length ? ` <a href="#/upcoming" style="color:var(--gold)">See upcoming Set Champs →</a>` : ''}</div>`}`;
   $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
@@ -602,7 +608,7 @@ function results() {
   const heads = { 'Legendary': `${LEGEND} Legendary stores`, 'Standard': 'Standard stores', 'Below Standard': 'Other stores' };
   let lastTier = null;
   $('#app').innerHTML = `
-    ${facts([[list.length, 'stores'], [D.events.filter(e => e.url).length, 'rated Set Championships'], ['Store tiers', 'estimated from Play Hub, not official']])}
+    ${facts([[list.length, 'stores'], [D.events.filter(e => e.url).length, 'rated Set Championships', 'rated Set Champs'], ['Store tiers', 'estimated from Play Hub, not official', 'are estimates, not official']])}
     <div class="events">${list.map((st, si) => {
       const cur = st.evs[0];
       const head = st.tier !== lastTier ? `<h4 class="tierhead">${heads[st.tier]}</h4>` : '';
@@ -778,7 +784,7 @@ function about() {
     <h3>Leaderboard</h3>
     <ul>
       <li>To be ranked you need <b>${MIN}+ matches</b> and a Set Championship in the <b>last 6 months</b>.</li>
-      <li>Only the <b>top ${LADDER}</b> are ranked. Everyone else is listed as Unranked in random order, with no rating shown, and the reason if they aren't eligible yet (not enough matches, or inactive).</li>
+      <li>Only the <b>top ${LADDER}</b> are ranked. Everyone else is listed as Unranked, with no rating shown, and the reason if they aren't eligible yet (not enough matches, or inactive).</li>
       <li>Ratings don't decay. An inactive player whose rating would still make the top ${LADDER} sees their estimated rank on their profile; it becomes real as soon as they play a Set Championship.</li>
     </ul>
 
@@ -788,7 +794,7 @@ function about() {
       <li><b>Event order doesn't matter.</b> A season is short, and match-by-match Elo can move someone several spots just from when they happened to run hot. Rating the whole set together gives the same answer whatever the order.</li>
       <li><b>Wins count by who you beat.</b> Beating someone who went on to have a great set counts for more, so your Season Rating can shift a little after you've played as your opponents' results come in.</li>
       <li><b>Small samples are pulled toward ${s.start}</b>, as if everyone also had ${s.season_prior} draws against a ${s.start} player. A couple of hot events can't top the season on their own. That strength was picked because it predicted held-out matches best across six sets.</li>
-      <li>You need <b>${MIN}+ matches</b> in the set to be ranked, and only the <b>top ${s.season_ladder}</b> are ranked. Everyone else is listed as Unranked in random order, with no rating shown.</li>
+      <li>You need <b>${MIN}+ matches</b> in the set to be ranked, and only the <b>top ${s.season_ladder}</b> are ranked. Everyone else is listed as Unranked, with no rating shown.</li>
       <li>Season Ratings spread wider than the overall Elo, so the Season Ranking shows no tier badges.</li>
     </ul>
 
@@ -809,7 +815,6 @@ function upcoming() {
   $('#app').innerHTML = `
     <div class="upbar">${parts.map((_, i) => `<button class="btn" data-part="${i}">📋 Copy for Discord${parts.length > 1 ? ` (${i + 1}/${parts.length})` : ''}</button>`).join('')}
       <button class="btn ghost" id="prev">Preview</button></div>
-    ${facts([[list.length, 'upcoming Set Championships'], ['Times', 'in Las Vegas time'], ['From', 'Play Hub']])}
     <div id="pv" style="display:none">${parts.map(t => `<pre class="disc">${esc(t)}</pre>`).join('')}</div>
     ${list.map(e => {
       const day = fmt(e.start, { weekday: 'long', month: 'long', day: 'numeric' });
