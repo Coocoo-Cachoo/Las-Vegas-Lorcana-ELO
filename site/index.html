@@ -45,6 +45,10 @@ nav.tabs a.on{color:var(--gold);border-color:var(--gold)}
 input[type=search],select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:14px Inter;min-width:0}
 input[type=search]{flex:1 1 180px}
 .count{color:var(--muted);font-size:13px;margin:0 0 8px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px}
+.fact{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;line-height:1.2;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+.fact b{color:var(--gold2);font-weight:700}
+a.fact{color:var(--gold);text-decoration:none}a.fact:hover{border-color:var(--gold)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -324,6 +328,11 @@ function route() {
   window.scrollTo(0, 0);
 }
 
+// Small rule/stat pills under a page's controls: facts([['Top 50', 'ranked'], ...], [['How it works ›', '#/about']])
+function facts(items, links = []) {
+  return `<div class="facts">${items.filter(Boolean).map(([b, t]) => `<span class="fact"><b>${b}</b>${t ? esc(t) : ''}</span>`).join('')}${links.map(([t, href]) => `<a class="fact" href="${href}">${esc(t)}</a>`).join('')}</div>`;
+}
+
 function chips(values, current, key) {
   return `<div class="chips">${values.map(v =>
     `<button class="chip ${v === current ? 'on' : ''}" data-k="${key}" data-v="${v}">${v}</button>`).join('')}</div>`;
@@ -508,7 +517,7 @@ function leaderboard() {
       <button class="chip ${state.active ? 'on' : ''}" id="act1">Active only</button>
       <button class="chip ${state.active ? '' : 'on'}" id="act0">All players</button></div>
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
-    <p class="count">Top ${ranked.length} ranked · ${MIN}+ matches to be ranked${state.active ? ' · active = played a Set Championship in the last 6 months' : ''}</p>
+    ${facts([[`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches to be ranked'], state.active && ['Active', '= a Set Championship in the last 6 months']], [['How ratings work ›', '#/about']])}
     ${podium(ranked)}${rankTable(shown)}${unrankedList(shownU, unranked.length)}${hiddenMatches(D.leaderboard, pool, 'inactive')}`;
   $('#act1').onclick = () => { state.active = true; leaderboard(); };
   $('#act0').onclick = () => { state.active = false; leaderboard(); };
@@ -523,7 +532,7 @@ function season() {
     <div class="bar lbbar sbar"><select id="set">${D.sets.slice().reverse().map(s =>
       `<option ${s === state.season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <input type="search" id="q" placeholder="Search player…" value="${esc(state.q)}"></div>
-    <p class="count">${esc(state.season)} · ${nEv} Set Championships · top ${ranked.length} ranked · ${MIN}+ matches to be ranked · <a href="#/about" style="color:var(--gold)">Season Rating</a></p>
+    ${facts([[nEv, nEv === 1 ? 'Set Championship' : 'Set Championships'], [`Top ${ranked.length}`, 'ranked'], [`${MIN}+`, 'matches this set to be ranked']], [['Season Rating ›', '#/about']])}
     ${list.length ? podium(ranked) + rankTable(shown, { set: state.season, season: true }) + unrankedList(shownU, unranked.length, SEASON_LADDER) :
       `<div class="empty">No ${esc(state.season)} Set Championships have been played yet.${(D.upcoming || []).length ? ` <a href="#/upcoming" style="color:var(--gold)">See upcoming Set Champs →</a>` : ''}</div>`}`;
   $('#set').onchange = e => { state.season = e.target.value; location.hash = '#/season/' + encodeURIComponent(state.season); };
@@ -577,7 +586,7 @@ function results() {
   const heads = { 'Legendary': `${LEGEND} Legendary stores`, 'Standard': 'Standard stores', 'Below Standard': 'Other stores' };
   let lastTier = null;
   $('#app').innerHTML = `
-    <p class="count">${list.length} stores · ${D.events.filter(e => e.url).length} rated Set Championships · store tiers are estimated from Play Hub activity, not official</p>
+    ${facts([[list.length, 'stores'], [D.events.filter(e => e.url).length, 'rated Set Championships'], ['Store tiers', 'estimated from Play Hub, not official']])}
     <div class="events">${list.map((st, si) => {
       const cur = st.evs[0];
       const head = st.tier !== lastTier ? `<h4 class="tierhead">${heads[st.tier]}</h4>` : '';
@@ -643,7 +652,7 @@ function store(name) {
       ${e.champion ? champLink(e.champion, i === 0 ? 'Reigning Champion' : 'Champion') : '<p class="note">No champion recorded.</p>'}
       ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}</div>`).join('')}</div>
     <h4>Store leaderboard</h4>
-    <p class="count">Best records at ${esc(name)} Set Championships · ${MIN}+ matches · ${rated} rated events</p>
+    ${facts([['Best records', 'here'], [`${MIN}+`, 'matches'], [rated, rated === 1 ? 'rated event' : 'rated events']])}
     ${board.length ? `<div class="card scroll"><table><thead><tr><th>#</th><th>Player</th><th>Record</th><th class="num">MW%</th><th class="num hide-sm">Events</th><th class="num">Titles</th></tr></thead><tbody>
       ${board.map((r, i) => `<tr class="row" data-p="${r.id}"><td class="rank">${i + 1}</td><td class="name">${esc(nameOf(r.id))}</td>
         <td>${r.w}-${r.l}-${r.d}</td><td class="num">${pct(r.mw)}</td><td class="num hide-sm">${r.ev}</td><td class="num">${r.titles ? '👑 ' + r.titles : '–'}</td></tr>`).join('')}
@@ -783,7 +792,7 @@ function upcoming() {
   $('#app').innerHTML = `
     <div class="upbar">${parts.map((_, i) => `<button class="btn" data-part="${i}">📋 Copy for Discord${parts.length > 1 ? ` (${i + 1}/${parts.length})` : ''}</button>`).join('')}
       <button class="btn ghost" id="prev">Preview</button></div>
-    <p class="count">${list.length} upcoming Set Championships in the Las Vegas area · times in Las Vegas time · from Play Hub</p>
+    ${facts([[list.length, 'upcoming Set Championships'], ['Times', 'in Las Vegas time'], ['From', 'Play Hub']])}
     <div id="pv" style="display:none">${parts.map(t => `<pre class="disc">${esc(t)}</pre>`).join('')}</div>
     ${list.map(e => {
       const day = fmt(e.start, { weekday: 'long', month: 'long', day: 'numeric' });
