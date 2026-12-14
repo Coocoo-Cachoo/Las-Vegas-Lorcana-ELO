@@ -237,6 +237,33 @@ def season_table(ladder, evs, names):
     return rows
 
 
+HIDDEN_NAME = "Hidden player"
+
+
+def hide_players(data):
+    """Players who asked to be hidden keep their results (so nobody else's rating
+    changes) but show as "Hidden player" everywhere on the site."""
+    wanted = {str(x).strip().lower() for x in getattr(config, "HIDDEN_PLAYERS", [])}
+    if not wanted:
+        return
+    ids = {p["id"] for p in data["leaderboard"]
+           if str(p["id"]) in wanted or p["name"].lower() in wanted}
+
+    def fix(row):
+        if row and (row.get("id") in ids or str(row.get("name", "")).lower() in wanted):
+            row["name"] = HIDDEN_NAME
+
+    for row in data["leaderboard"]:
+        fix(row)
+    for rows in data["seasons"].values():
+        for row in rows:
+            fix(row)
+    for ev in data["events"]:
+        fix(ev.get("champion"))
+        for row in ev.get("standings") or []:
+            fix(row)
+
+
 def main():
     events = []
     for path in glob.glob(os.path.join(EVENT_DIR, "*.json")):
@@ -355,6 +382,7 @@ def main():
         "history": {str(p): h for p, h in overall.history.items()},
         "events": results,
     }
+    hide_players(data)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
