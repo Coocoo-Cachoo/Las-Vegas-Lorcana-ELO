@@ -108,8 +108,34 @@ MANUAL_RESULTS = [
 # store name), set, champion; optional date (YYYY-MM-DD), players, record
 # (e.g. "5-0-1") and url (the Melee page).
 MELEE_RESULTS = [
-    # {"store": "Commander Games LV", "set": "Ursula's Return", "date": "2024-06-01",
-    #  "players": 24, "champion": "Coocoo", "record": "5-1-0", "url": "https://melee.gg/Tournament/View/..."},
+    {"store": "Darkside Games", "set": "Into the Inklands", "date": "2024-04-28", "players": 20, "champion": "Zefa", "record": "6-0-2", "url": "https://melee.gg/Tournament/View/79414"},
+    {"store": "Darkside Games", "set": "Ursula's Return", "date": "2024-07-20", "players": 34, "champion": "AndC25", "record": "5-1-0", "url": "https://melee.gg/Tournament/View/105846"},
+    {"store": "Darkside Games", "set": "Azurite Sea", "date": "2025-01-25", "players": 26, "champion": "mikcute", "record": "5-0-3", "url": "https://melee.gg/Tournament/View/221292"},
+    {"store": "Little Shop of Magic", "set": "Into the Inklands", "date": "2024-04-20", "players": 16, "champion": "Jan1", "record": "5-0-1", "url": "https://melee.gg/Tournament/View/80614"},
+    {"store": "Little Shop of Magic", "set": "Ursula's Return", "date": "2024-07-28", "players": 16, "champion": "Brook", "record": "5-1-0", "url": "https://melee.gg/Tournament/View/106026"},
+    {"store": "Little Shop of Magic", "set": "Shimmering Skies", "date": "2024-10-20", "players": 16, "champion": "HeyMiso", "record": "5-1-0", "url": "https://melee.gg/Tournament/View/136801"},
+    {"store": "Little Shop of Magic", "set": "Azurite Sea", "date": "2025-01-26", "players": 16, "champion": "Tim Rivera", "record": "5-0-1", "url": "https://melee.gg/Tournament/View/206685"},
+    {"store": "Little Shop of Magic", "set": "Archazia's Island", "date": "2025-05-25", "players": 15, "champion": "J_Ma", "record": "5-1-0", "url": "https://melee.gg/Tournament/View/291200"},
+    {"store": "Little Shop of Magic", "set": "Reign of Jafar", "date": "2025-08-02", "players": 14, "champion": "HeyMiso", "record": "5-0-1", "url": "https://melee.gg/Tournament/View/348246"},
+    {"store": "Maximum Comics Northwest", "set": "Shimmering Skies", "date": "2024-10-26", "players": 16, "champion": "Heeem702", "record": "4-0-0", "url": "https://melee.gg/Tournament/View/154022"},
+    {"store": "Maximum Comics Northwest", "set": "Azurite Sea", "date": "2025-02-01", "players": 20, "champion": "BriD15", "record": "5-0-2", "url": "https://melee.gg/Tournament/View/220463"},
+    {"store": "Maximum Comics Northwest", "set": "Archazia's Island", "date": "2025-05-17", "players": 17, "champion": "mikcute", "record": "5-1-1", "url": "https://melee.gg/Tournament/View/310014"},
+    {"store": "Natural Twenty Games", "set": "Into the Inklands", "date": "2024-04-28", "players": 33, "champion": "lovinchess", "record": "6-0-2", "url": "https://melee.gg/Tournament/View/78379"},
+    {"store": "Natural Twenty Games", "set": "Ursula's Return", "date": "2024-07-28", "players": 27, "champion": "SamJamGoose", "record": "6-1-1", "url": "https://melee.gg/Tournament/View/102206"},
+    {"store": "Natural Twenty Games", "set": "Shimmering Skies", "date": "2024-10-27", "players": 12, "champion": "Ashap", "record": "4-2-0", "url": "https://melee.gg/Tournament/View/143514"},
+    {"store": "Natural Twenty Games", "set": "Azurite Sea", "date": "2025-02-08", "players": 30, "champion": "Ashap", "record": "6-2-0", "url": "https://melee.gg/Tournament/View/225743"},
+    {"store": "Natural Twenty Games", "set": "Archazia's Island", "date": "2025-05-25", "players": 23, "champion": "Ashap", "record": "6-0-2", "url": "https://melee.gg/Tournament/View/291245"},
+    {"store": "Shall We Play? The Games and More Store", "set": "Into the Inklands", "date": "2024-04-20", "players": 25, "champion": "Ryan Saltzman", "record": "6-1-1", "url": "https://melee.gg/Tournament/View/75763"},
+    {"store": "Shall We Play? The Games and More Store", "set": "Archazia's Island", "date": "2025-05-03", "players": 14, "champion": "HeyMiso", "record": "4-1-1", "url": "https://melee.gg/Tournament/View/271249"},
+    {"store": "TK's Boba & Creamery", "set": "Into the Inklands", "date": "2024-04-27", "players": 16, "champion": "Malintent", "record": "5-0-1", "url": "https://melee.gg/Tournament/View/79456"},
+    {"store": "TK's Boba & Creamery", "set": "Ursula's Return", "date": "2024-07-13", "players": 14, "champion": "Majestix", "record": "5-0-1", "url": "https://melee.gg/Tournament/View/107678"},
+    {"store": "TK's Boba & Creamery", "set": "Shimmering Skies", "date": "2024-10-12", "players": 16, "champion": "ThoH5", "record": "5-0-1", "url": "https://melee.gg/Tournament/View/163517"},
+    {"store": "TK's Boba & Creamery", "set": "Azurite Sea", "date": "2025-01-18", "players": 16, "champion": "Cuffletts", "record": "4-0-2", "url": "https://melee.gg/Tournament/View/214799"},
+    {"store": "TK's Boba & Creamery", "set": "Archazia's Island", "date": "2025-05-10", "players": 16, "champion": "Cuffletts", "record": "4-0-2", "url": "https://melee.gg/Tournament/View/265481"},
+    {"store": "Trading card Garage", "set": "Ursula's Return", "date": "2024-07-06", "players": 60, "champion": "KodM", "record": "7-1-1", "url": "https://melee.gg/Tournament/View/105497"},
+    {"store": "Trading card Garage", "set": "Archazia's Island", "date": "2025-05-03", "players": 29, "champion": "ChrB19", "record": "6-1-1", "url": "https://melee.gg/Tournament/View/293123"},
+    {"store": "THE PEOPLES CARD SHOP", "set": "Shimmering Skies", "date": "2024-10-12", "players": 30, "champion": "Ryan Saltzman", "record": "6-1-1", "url": "https://melee.gg/Tournament/View/137167"},
+    {"store": "THE PEOPLES CARD SHOP", "set": "Azurite Sea", "date": "2025-01-25", "players": 20, "champion": "Dablessin", "record": "6-0-2", "url": "https://melee.gg/Tournament/View/211514"},
 ]
 
 # Store tiers set by hand, overriding the estimate (e.g. a prerelease Play Hub
