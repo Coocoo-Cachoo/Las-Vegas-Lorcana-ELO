@@ -138,6 +138,12 @@ MELEE_RESULTS = [
     {"store": "THE PEOPLES CARD SHOP", "set": "Azurite Sea", "date": "2025-01-25", "players": 20, "champion": "Dablessin", "record": "6-0-2", "url": "https://melee.gg/Tournament/View/211514"},
 ]
 
+# Players who asked not to be named. Their results still count (so nobody
+# else's rating changes) but they show as "Hidden player" everywhere.
+# Add a Play Hub name, Play Hub player id, or Melee name, e.g. "SomePlayer" or 12345.
+HIDDEN_PLAYERS = [
+]
+
 # Melee name -> Play Hub name, for champions who used a different name on Melee.
 # Without an entry, a Melee champion links to a profile only on an exact name match.
 MELEE_ALIASES = {
