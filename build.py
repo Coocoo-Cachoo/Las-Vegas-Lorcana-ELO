@@ -310,8 +310,9 @@ def main():
             "standings": [],
         })
 
+    aliases = {k.lower(): v for k, v in getattr(config, "MELEE_ALIASES", {}).items()}
     for i, m in enumerate(getattr(config, "MELEE_RESULTS", [])):
-        cid = by_name.get(m["champion"].lower())
+        cid = by_name.get(aliases.get(m["champion"].lower(), m["champion"]).lower())
         results.append({
             "id": f"melee-{i}",
             "name": f"{m['set']} Set Championship",

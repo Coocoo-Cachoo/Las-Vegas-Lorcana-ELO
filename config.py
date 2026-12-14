@@ -138,6 +138,12 @@ MELEE_RESULTS = [
     {"store": "THE PEOPLES CARD SHOP", "set": "Azurite Sea", "date": "2025-01-25", "players": 20, "champion": "Dablessin", "record": "6-0-2", "url": "https://melee.gg/Tournament/View/211514"},
 ]
 
+# Melee name -> Play Hub name, for champions who used a different name on Melee.
+# Without an entry, a Melee champion links to a profile only on an exact name match.
+MELEE_ALIASES = {
+    "mikcute": "Mikko",
+}
+
 # Store tiers set by hand, overriding the estimate (e.g. a prerelease Play Hub
 # doesn't show). Values: "Legendary", "Standard" or "Below Standard".
 STORE_TIER_OVERRIDES = {
