@@ -244,6 +244,8 @@ h4.tierhead{color:var(--muted)}
 .tier.Unranked{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .t-Unranked{--tc:var(--line)}
 h4.unrh{margin:22px 0 4px}
+.utog{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:2px 0 10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--gold);font:600 14px Inter;cursor:pointer}
+.utog:hover{border-color:var(--gold)}.utog svg{width:16px;height:16px;transition:transform .2s}.utog.open svg{transform:rotate(180deg)}
 .ulist .mrow .ms{display:none}.ulist .mrow .ms.why{display:block}
 .mrow.ur .rb{color:var(--muted);font-weight:600}
 .about h3{font:700 18px Cinzel,serif;color:var(--gold);margin:22px 0 8px}
@@ -306,7 +308,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = x => (x * 100).toFixed(1) + '%';
 const sign = x => (x > 0 ? '+' : '') + x;
-const state = { q: '', season: null, resSet: 'All' };
+const state = { q: '', season: null, resSet: 'All', uOpen: false };
 const evById = {};
 // Everyone needs MIN matches to be ranked (fixed site-wide, no selector).
 let MIN = 10, SEASON_LADDER = 25;
@@ -393,10 +395,17 @@ function unrankedList(rows, total, ladder = LADDER) {
   if (!total) return '';
   const head = `<h4 class="unrh">Unranked</h4>
     <p class="count">${total} more player${total === 1 ? '' : 's'}. Only the top ${ladder}${ladder === LADDER ? ' active players' : ''} with ${MIN}+ matches are ranked.${ladder === LADDER ? ' Tap a name to see what it takes to reach the ladder.' : ''}</p>`;
-  if (!rows.length) return state.q.trim() ? '' : head;
-  return head + `<div class="card mlist ulist" style="display:block">${rows.map(p => `<div class="mrow ur" data-p="${p.id}">
+  const searching = !!state.q.trim();
+  if (!rows.length) return searching ? '' : head;
+  // Collapsed by default; a search always shows its unranked matches so they can still be found.
+  const open = searching || state.uOpen;
+  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const toggle = searching ? '' : `<button type="button" class="utog${open ? ' open' : ''}" id="utog" aria-expanded="${open}" aria-controls="ulist">
+    ${open ? 'Hide' : 'Show'} ${total} unranked player${total === 1 ? '' : 's'}${chev}</button>`;
+  const items = rows.map(p => `<div class="mrow ur" data-p="${p.id}">
     <span class="rb">–</span><div class="mid"><div class="mn">${esc(p.name)}</div>${p._why ? `<div class="ms why">${esc(p._why)}</div>` : ''}</div>
-    <div class="me"><span class="tier Unranked">Unranked</span></div></div>`).join('')}</div>`;
+    <div class="me"><span class="tier Unranked">Unranked</span></div></div>`).join('');
+  return head + toggle + (open ? `<div class="card mlist ulist" id="ulist" style="display:block">${items}</div>` : '');
 }
 
 // Tier cutoffs, 125 points apart (ratings spread wider since the Dec 2026 switch to FIDE-style K).
@@ -580,6 +589,8 @@ function season() {
 function bindControls(redraw) {
   document.querySelectorAll('.chip[data-k]').forEach(b => b.onclick = () => { state[b.dataset.k] = +b.dataset.v; redraw(); });
   const q = $('#q');
+  const ut = $('#utog');
+  if (ut) ut.onclick = () => { state.uOpen = !state.uOpen; const y = window.scrollY; redraw(); window.scrollTo(0, y); };
   if (q) q.oninput = () => { state.q = q.value; const pos = q.selectionStart; redraw(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
   bindTable();
 }
