@@ -10,8 +10,8 @@
 <meta property="og:site_name" content="Las Vegas Lorcana Elo">
 <meta property="og:title" content="Las Vegas Lorcana Elo">
 <meta property="og:description" content="Community Elo leaderboard for Las Vegas Disney Lorcana Set Championships.">
-<meta property="og:url" content="https://coocoo-cachoo.github.io/Las-Vegas-Lorcana-ELO/">
-<meta property="og:image" content="https://coocoo-cachoo.github.io/Las-Vegas-Lorcana-ELO/banner.jpg">
+<meta property="og:url" content="https://lvelo.ink/">
+<meta property="og:image" content="https://lvelo.ink/banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,8 +34,8 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
 header h1{font:700 clamp(22px,4.5vw,34px)/1.1 Cinzel,serif;letter-spacing:.04em;color:var(--gold);margin:8px 0 6px}
 header p{margin:0;color:var(--muted);font-size:14px}
-nav.tabs{display:flex;gap:4px;margin:22px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
-nav.tabs a{padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-size:14px;letter-spacing:.02em}
+nav.tabs{display:flex;gap:0;margin:22px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs a{flex:1 1 0;text-align:center;padding:14px 10px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;font-size:16.5px;letter-spacing:.02em}
 nav.tabs a.on{color:var(--gold);border-color:var(--gold)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
 .bar .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -43,7 +43,9 @@ nav.tabs a.on{color:var(--gold);border-color:var(--gold)}
 .chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 11px;font:600 13px Inter;cursor:pointer}
 .chip.on{background:var(--gold);color:#1b1530;border-color:var(--gold)}
 input[type=search],select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:14px Inter;min-width:0}
-input[type=search]{flex:1 1 180px}
+input[type=search]{flex:1 1 180px;text-align:center}
+input[type=search]::placeholder{text-align:center}
+.sbar>select{text-align:center;text-align-last:center}
 .count{color:var(--muted);font-size:13px;margin:0 0 8px}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px}
 .fact{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;line-height:1.2;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
@@ -267,7 +269,7 @@ details.ev .inner{padding:0 16px 14px}
 .rival .rn{grid-column:1}.rival .rm{grid-column:1;grid-row:2;margin:0}.rival .rr{grid-column:2;grid-row:1/3;gap:8px}.rival .rr b{font-size:18px}.rival .wbar{grid-column:1/3;margin-top:6px}
 .lbbar>*{order:3}.lbbar>.chips:first-child,.sbar>select{order:0}.sbar>select{flex:1 1 100%}.lbbar #q{order:1;flex:1 1 100%}
 .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 10px}.stat .v{font-size:18px}.phead{padding:12px 14px}.phead .prank{font-size:19px}
-header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:25px}.pod .medal{font-size:24px}.pod .pr{font-size:10px}.pod .crownimg{width:40px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{padding:10px 7px;font-size:12.5px}nav.tabs{gap:0}.long{display:none}}
+header.hero{min-height:190px;padding:16px 16px 14px}header.hero::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0,color-mix(in srgb,var(--bg) 45%,transparent) 60%,transparent)}.ugo{display:none}.hide-sm{display:none}.desk-only{display:none}.mlist{display:block}.pod .av{width:46px;height:46px;font-size:18px}.pod.p1 .av{width:58px;height:58px;font-size:22px}.pod .pe{font-size:20px}.pod.p1 .pe{font-size:25px}.pod .medal{font-size:24px}.pod .pr{font-size:10px}.pod .crownimg{width:40px}.podium{padding:16px 8px 0;gap:6px}header .brand p{display:none}.pill{font-size:11px}.podium{gap:7px}.pod .pn{font-size:13px}.brand img{width:40px}.chartcard svg{height:140px}td,th{padding:8px 7px;font-size:14px}th{font-size:10px}nav.tabs a{flex:1 1 auto;padding:13px 3px;font-size:13.5px;letter-spacing:0}nav.tabs{gap:0}.long{display:none}}
 @media (min-width:641px){.short{display:none}}
 .cw{position:relative;touch-action:pan-y;cursor:crosshair}
 .cdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 4px rgba(233,196,106,.25);pointer-events:none}
@@ -657,6 +659,9 @@ function store(name) {
     const r = rec[pid] = rec[pid] || { id: pid, w: 0, l: 0, d: 0, ev: 0, titles: 0 };
     r.w += h.rec[0]; r.l += h.rec[1]; r.d += h.rec[2]; r.ev++; if (h.place === 1) r.titles++;
   }));
+  // Wins at events with no Play Hub standings (missing from Play Hub, or Melee) still count as titles.
+  evs.filter(e => !e.standings.length && e.champion && e.champion.id != null)
+    .forEach(e => { const r = rec[String(e.champion.id)]; if (r) r.titles++; });
   const board = Object.values(rec).filter(r => r.w + r.l + r.d >= MIN)
     .map(r => ({ ...r, mw: (r.w + .5 * r.d) / (r.w + r.l + r.d) }))
     .sort((a, b) => b.w - a.w || b.mw - a.mw).slice(0, 15);
@@ -670,7 +675,7 @@ function store(name) {
       <span class="pill"><b>${Object.keys(rec).length}</b> players</span></div></div>
     <h4>Champions timeline</h4>
     <div class="tl">${evs.map((e, i) => `<div class="ti ${i === 0 ? 'cur' : ''}">
-      <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b>${meleeTag(e)} · ${metaLine(e).replace(esc(e.set) + ' · ', '')}</div>
+      <div class="meta" style="margin-bottom:6px"><b style="color:var(--text)">${esc(e.set)}</b>${meleeTag(e)}${(m => m ? ' · ' + m : '')(metaLine({ ...e, set: '' }))}</div>
       ${e.champion ? champLink(e.champion, i === 0 ? 'Reigning Champ' : 'Champion') : '<p class="note">No champion recorded.</p>'}
       ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}</div>`).join('')}</div>
     <h4>Store leaderboard</h4>
@@ -749,8 +754,6 @@ function about() {
   const tierRows = [...ELO_TIERS, ['Bronze', null]].map(([t, min], i) =>
     `<tr><td><span class="tier ${t}" style="margin-left:0">${t}</span></td><td>${min ? min + '+' : 'Below ' + ELO_TIERS[ELO_TIERS.length - 1][1]}</td></tr>`).join('');
   $('#app').innerHTML = `<div class="about">
-    <p class="count">How the Las Vegas Lorcana Elo is calculated</p>
-
     <h3>The basics</h3>
     <p>Every player starts at <b>${s.start}</b>. Before each match, the ratings predict who should win. Afterwards, you gain points if you did better than predicted and lose points if you did worse. Beating a higher-rated player is worth a lot; losing to a lower-rated player costs a lot.</p>
     <p>Ratings update after <b>every match</b>, in round order, Swiss rounds and top cut alike. Only the match result counts: a 2-0 and a 2-1 are worth the same.</p>
