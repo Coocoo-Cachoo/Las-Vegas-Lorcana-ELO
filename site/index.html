@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Las Vegas Lorcana Elo</title>
 <meta name="description" content="Community Elo leaderboard for Las Vegas Disney Lorcana Set Championships.">
 <meta name="theme-color" content="#ffb547">
@@ -45,6 +47,7 @@ nav.tabs a.on{color:var(--gold);border-color:var(--gold)}
 input[type=search],select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:14px Inter;min-width:0}
 input[type=search]{flex:1 1 180px;text-align:center}
 input[type=search]::placeholder{text-align:center}
+.sbar>select,.sbar>#q{flex:1 1 100%}
 .sbar>select{text-align:center;text-align-last:center}
 .count{color:var(--muted);font-size:13px;margin:0 0 8px}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px}
@@ -103,6 +106,7 @@ h4{margin:22px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08
 .opplist .none{padding:12px 14px;color:var(--muted);font-size:13px}
 .empty{color:var(--muted);padding:24px;text-align:center}
 footer{margin-top:40px;color:var(--muted);font-size:12px;line-height:1.6}
+footer .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;opacity:.9}footer .legal p{margin:0 0 8px}footer .legal b{color:var(--text);font-weight:600}
 /* --- design refresh --- */
 .brand{display:flex;align-items:center;gap:14px}
 .brand img{width:52px;height:auto;filter:drop-shadow(0 4px 14px rgba(233,196,106,.35))}
@@ -326,7 +330,12 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => {
   $('#foot').innerHTML = `Updated ${esc(lvTime(d.updated))} · ${d.events.filter(e => e.url).length} rated Set Championships · ${d.leaderboard.length} players.<br>
     Elo: everyone starts at ${d.settings.start}; K=${d.settings.k_new} for a player's first ${d.settings.k_new_matches} matches, then ${d.settings.k}; rating scale ${d.settings.scale}.
     <a href="#/about" style="color:var(--gold)">How ratings work →</a><br>
-    Results from Ravensburger Play Hub. Unofficial fan site, not affiliated with Disney or Ravensburger.`;
+    <div class="legal">
+      <p><b>Unofficial fan project.</b> Not affiliated with, endorsed, sponsored or approved by Disney, Ravensburger, Melee or any store listed. Disney Lorcana, set names, card names and set artwork are trademarks and/or © Disney; the Disney Lorcana TCG is published by Ravensburger. Set art is shown only to identify each season.</p>
+      <p><b>Not official results.</b> Ratings, rankings, tiers, badges and store labels are community estimates made for fun. They have no effect on official standings, qualification, prizes or Organized Play, and aren't a judgment of any player or store. Results come from public Ravensburger Play Hub and Melee pages and may contain errors or gaps; Play Hub and Melee are the official records.</p>
+      <p><b>Players.</b> Names appear as published on Play Hub or Melee. Want a result corrected or your name hidden? Message Coocoo on Discord and it'll be handled.</p>
+      <p><b>Privacy.</b> No accounts, ads, cookies or tracking. Fonts load from Google Fonts. Provided as is, with no warranty.</p>
+    </div>`;
   route();
 }).catch(() => $('#app').innerHTML = '<div class="empty">Couldn\'t load the data.</div>');
 
@@ -448,7 +457,7 @@ function achievements(p) {
     one(wins.length, 'Set Championship win'), 'gold', wins.map(e => ({ a: e.store, b: e.set })));
   const mwins = D.events.filter(e => e.melee && e.champion && String(e.champion.id) === pid).sort(byNewest);
   if (mwins.length) add('medal', mwins.length === 1 ? 'Melee Champion' : `Melee Champion ×${mwins.length}`,
-    `${one(mwins.length, 'win')} before Play Hub · not rated`, 'silver', mwins.map(e => ({ a: e.store, b: e.set })));
+    `${one(mwins.length, 'win')} before Play Hub`, 'silver', mwins.map(e => ({ a: e.store, b: e.set })));
   const und = hist.filter(h => h.rec[1] === 0 && h.rounds.length >= 3).sort((x, y) => byNewest(evById[x.e] || {}, evById[y.e] || {}));
   const ue = h => evById[h.e] || {};
   if (und.length) add('shield', und.length === 1 ? 'Undefeated' : `Undefeated ×${und.length}`,
@@ -593,7 +602,7 @@ const meleeTag = e => e.melee ? ` <span class="mtag" title="Run on Melee, before
 
 function metaLine(e) {
   const bits = [e.date, esc(e.set), e.players ? e.players + ' players' : null,
-    e.url ? `<a href="${e.url}" target="_blank" rel="noopener" class="muted" style="white-space:nowrap">Play Hub ↗</a>` : null,
+    e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" class="muted" style="white-space:nowrap">Play Hub ↗</a>` : null,
     typeof e.melee === 'string' ? `<a href="${esc(e.melee)}" target="_blank" rel="noopener" class="muted" style="white-space:nowrap">Melee ↗</a>` : null].filter(Boolean);
   return bits.join(' · ');
 }
@@ -784,7 +793,7 @@ function about() {
     <ul>
       <li>Official <b>Set Championships</b> on Ravensburger Play Hub within 25 miles of Las Vegas.</li>
       <li><b>Intentional draws, byes and double losses</b> don't change ratings. Other draws count as half a win.</li>
-      <li>Set Championships run on Melee, or missing from Play Hub, appear in Store Legacy but aren't rated.</li>
+      <li>Set Championships run on <b>Melee</b> (before Play Hub) are shown for history only: they appear in Store Legacy with a MELEE tag and earn a separate Melee Champion badge, but <b>don't count toward Elo</b> or any ranking. The same goes for Set Championships missing from Play Hub.</li>
       <li>Events with unreliable reported results may be left out.</li>
     </ul>
 
