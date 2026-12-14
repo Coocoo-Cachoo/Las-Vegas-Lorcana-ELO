@@ -264,6 +264,41 @@ def hide_players(data):
             fix(row)
 
 
+def apply_account_overrides(events, names):
+    """Move results played on someone else's account to the real player.
+
+    Returns {account id: [card info]} so the account owner's page can still
+    show the event (not rated, no badges) with a pointer to who played it.
+    """
+    by_id = {ev["id"]: ev for ev in events}
+    proxy = defaultdict(list)
+    for o in getattr(config, "ACCOUNT_OVERRIDES", []):
+        ev = by_id.get(o["event"])
+        if not ev:
+            continue
+        acc, real = o["account"], o["player"]
+        acc_name = ev["players"].get(str(acc)) or names.get(str(acc), f"Player {acc}")
+        real_name = names.get(str(real), f"Player {real}")
+        swap = lambda x: real if x == acc else x
+        ev["players"] = {(str(real) if k == str(acc) else k): (real_name if k == str(acc) else v)
+                         for k, v in ev["players"].items()}
+        for rnd in ev["rounds"]:
+            for m in rnd["matches"]:
+                m["p"] = [swap(x) for x in m["p"]]
+                m["winner"] = swap(m["winner"])
+        row = None
+        for st in ev["standings"]:
+            if st["pid"] == acc:
+                st["pid"] = real
+                row = st
+        note = f"{real_name} played this event on {acc_name}'s Play Hub account."
+        ev.setdefault("overrides", []).append({"player": real, "account": acc, "account_name": acc_name, "note": note})
+        proxy[str(acc)].append({"e": ev["id"], "by": real, "by_name": real_name,
+                                "place": row["rank"] if row else None, "rec": row["record"] if row else None,
+                                "note": f"Played by {real_name} on this account. Results count for {real_name}."})
+    return proxy
+
+
 def main():
     events = []
     for path in glob.glob(os.path.join(EVENT_DIR, "*.json")):
@@ -278,6 +313,8 @@ def main():
     names = {}
     for ev in events:
         names.update(ev["players"])
+
+    proxy = apply_account_overrides(events, names)
 
     overall = Ladder()
     seasons = defaultdict(Ladder)  # used for each season's records and stats
@@ -305,6 +342,7 @@ def main():
             for s in ev["standings"]
         ]
         champ = st[0] if st else None
+        notes = [o["note"] for o in ev.get("overrides", [])]
         results.append({
             "id": ev["id"],
             "name": ev["name"],
@@ -316,6 +354,8 @@ def main():
             "url": ev["url"],
             "champion": champ,
             "standings": st,
+            "note": " ".join(notes) or None,
+            "played_on": {str(o["player"]): o["account_name"] for o in ev.get("overrides", [])} or None,
         })
 
     # Placeholders for SCs missing from Play Hub (shown, not rated).
@@ -381,6 +421,7 @@ def main():
         "seasons": {s: season_table(seasons[s], season_events[s], names) for s in set_order},
         "history": {str(p): h for p, h in overall.history.items()},
         "events": results,
+        "account_events": proxy,
     }
     hide_players(data)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

@@ -150,6 +150,15 @@ MELEE_ALIASES = {
     "mikcute": "Mikko",
 }
 
+# Events someone played on another person's Play Hub account. At build time
+# the results (matches, Elo, placing, badges) move to the real player; the
+# account owner's page keeps a card for the event that isn't rated and points to the real player.
+# Fields: event (Play Hub event id), account (id the event was played on),
+# player (id of who actually played).
+ACCOUNT_OVERRIDES = [
+    {"event": 283488, "account": 29092, "player": 29088},  # Aching on Royal_Swan_3327's account, Legacy Sports Cards, Whispers in the Well
+]
+
 # Store tiers set by hand, overriding the estimate (e.g. a prerelease Play Hub
 # doesn't show). Values: "Legendary", "Standard" or "Below Standard".
 STORE_TIER_OVERRIDES = {

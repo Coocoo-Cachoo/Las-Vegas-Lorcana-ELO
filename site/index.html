@@ -255,7 +255,8 @@ h4.unrh{margin:22px 0 4px}
 .about .formula{font:600 13px ui-monospace,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);overflow-wrap:anywhere;line-height:1.6}
 .path{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .path b{color:var(--text)}.path p{margin:4px 0 0;color:var(--muted);font-size:13px}
-details.ev.more{display:none}
+details.ev.more,div.ev.more{display:none}
+.ev .evrow{display:flex;gap:12px;align-items:center}
 .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
 .chartcard svg{display:block;width:100%;height:180px}
 .chartcard .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
@@ -606,9 +607,13 @@ function standingsTable(e) {
   if (!e.standings.length) return `<p class="note">${esc(e.note || 'No standings recorded on Play Hub.')}</p>`;
   return `<div class="card scroll" style="margin-top:8px"><table>
     <thead><tr><th>Place</th><th>Player</th><th>Record</th></tr></thead><tbody>
-    ${e.standings.map(s => `<tr class="row" data-p="${s.id}"><td class="rank">#${s.rank}</td><td class="name">${esc(s.name)}</td><td>${esc(s.rec || '')}</td></tr>`).join('')}
-    </tbody></table></div>`;
+    ${e.standings.map(s => `<tr class="row" data-p="${s.id}"><td class="rank">#${s.rank}</td><td class="name">${esc(s.name)}${onAcct(e, s.id)}</td><td>${esc(s.rec || '')}</td></tr>`).join('')}
+    </tbody></table></div>${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}`;
 }
+
+// "on X's account" line for results someone played on another person's Play Hub account
+const onAcct = (e, id) => e.played_on && e.played_on[String(id)]
+  ? `<div class="muted" style="font-size:12px;font-style:italic">on ${esc(e.played_on[String(id)])}'s account</div>` : '';
 
 const meleeTag = e => e.melee ? ` <span class="mtag" title="Run on Melee, before Play Hub. Not counted toward Elo.">MELEE</span>` : '';
 
@@ -657,7 +662,7 @@ function results() {
               <td>${esc(e.set)}${meleeTag(e)}${e.date ? `<div class="muted" style="font-size:12px">${e.date}</div>` : ''}</td>
               <td class="num">${e.players ?? '–'}</td>
               <td><span class="name">${e.champion ? esc(e.champion.name) : '–'}</span>${e.champion && e.champion.rec ? ` <span class="muted">${esc(e.champion.rec)}</span>` : ''}
-                <span class="muted" style="font-size:12px"> ▾</span></td></tr>
+                <span class="muted" style="font-size:12px"> ▾</span>${e.champion ? onAcct(e, e.champion.id) : ''}</td></tr>
               <tr id="ls-${si}-${ei}" hidden><td colspan="3" style="white-space:normal">
                 <div class="meta">${metaLine(e)}</div>${standingsTable(e)}</td></tr>`).join('')}
             </tbody></table></div>
@@ -916,6 +921,10 @@ function nameOf(id) {
 function player(id) {
   const p = D.leaderboard.find(x => String(x.id) === String(id));
   const hist = (D.history[id] || []).slice().reverse();
+  // Events played on this account by someone else: shown, not rated, no badges.
+  const proxied = ((D.account_events || {})[id] || []).map(x => ({ ...x, proxy: true }));
+  const evDate = h => (evById[h.e] || {}).date || '';
+  const feed = hist.concat(proxied).sort((a, b) => evDate(b).localeCompare(evDate(a)));
   if (!p) { $('#app').innerHTML = '<div class="empty">Player not found.</div>'; return; }
   const opps = {};
   hist.forEach(h => h.rounds.forEach(r => opps[r[1]] = nameOf(r[1])));
@@ -936,12 +945,18 @@ function player(id) {
     <div class="h2hpick"><input type="search" id="oppq" placeholder="Search an opponent…" autocomplete="off" aria-label="Search an opponent">
       <div id="oppl" class="opplist" role="listbox"></div></div><div id="h2h" class="h2h"></div>
     <h4>Event history</h4>
-    ${hist.map((h, hi) => {
-      const e = evById[h.e] || {}; const d = h.end - h.start; const me = showsElo(p.id);
+    ${feed.map((h, hi) => {
+      const e = evById[h.e] || {};
+      if (h.proxy) return `<div class="ev ${hi >= 8 ? 'more' : ''}" style="margin-bottom:10px"><div class="evrow">
+        <div class="place">${h.place ? '#' + h.place : '–'}</div>
+        <div class="grow"><h3>${esc(e.store || '')}</h3>
+          <div class="meta">${e.date || ''} · ${esc(e.set || '')}${h.rec ? ' · ' + esc(h.rec) : ''} of ${e.players || '?'} players · not rated</div>
+          <p class="note">Played by <a href="#/player/${h.by}" style="color:var(--gold)">${esc(h.by_name)}</a> on this account. Results and badges count for ${esc(h.by_name)}.</p></div></div></div>`;
+      const d = h.end - h.start; const me = showsElo(p.id);
       return `<details class="ev ${hi >= 8 ? 'more' : ''}" style="margin-bottom:10px" ${hi === 0 ? 'open' : ''}>
         <summary><div class="place ${h.place === 1 ? 'first' : ''}">${h.place ? '#' + h.place : '–'}</div>
           <div class="grow"><h3>${esc(e.store || '')}</h3>
-          <div class="meta">${e.date || ''} · ${esc(e.set || '')} · ${h.rec.join('-')} of ${e.players || '?'} players<span class="hide-sm"> · Opp avg ${h.opp ?? '–'}</span></div></div>
+          <div class="meta">${e.date || ''} · ${esc(e.set || '')} · ${h.rec.join('-')} of ${e.players || '?'} players<span class="hide-sm"> · Opp avg ${h.opp ?? '–'}</span></div>${e.played_on && e.played_on[String(p.id)] ? `<p class="note" style="margin-top:4px">Played on ${esc(e.played_on[String(p.id)])}'s Play Hub account.</p>` : ''}</div>
           ${me ? `<div class="delta ${d >= 0 ? 'pos' : 'neg'}">${sign(d)}</div>` : ''}<span class="chev">▾</span></summary>
         <div class="inner"><div class="card scroll"><table>
           <thead><tr><th>Rd</th><th>Opponent</th><th>Result</th>${me ? '<th class="num">Elo</th><th class="num">Δ</th>' : ''}</tr></thead><tbody>
@@ -951,9 +966,9 @@ function player(id) {
             ${me ? `<td class="num">${r[6]}</td><td class="num ${r[7] >= 0 ? 'pos' : 'neg'}">${sign(r[7])}</td>` : ''}</tr>`).join('')}
           </tbody></table></div></div></details>`;
     }).join('')}
-    ${hist.length > 8 ? `<button class="btn ghost" id="moreev" style="width:100%">Show all ${hist.length} events</button>` : ''}`;
+    ${feed.length > 8 ? `<button class="btn ghost" id="moreev" style="width:100%">Show all ${feed.length} events</button>` : ''}`;
   bindChart(D.history[id] || []);
-  const mb = $('#moreev'); if (mb) mb.onclick = () => { document.querySelectorAll('details.ev.more').forEach(x => x.classList.remove('more')); mb.remove(); };
+  const mb = $('#moreev'); if (mb) mb.onclick = () => { document.querySelectorAll('.ev.more').forEach(x => x.classList.remove('more')); mb.remove(); };
   // Head-to-head: searchable opponent picker (most-played opponents shown first)
   const played = {};
   hist.forEach(h => h.rounds.forEach(r => { const o = String(r[1]); played[o] = played[o] || { w: 0, l: 0, n: 0 }; played[o].n++;
