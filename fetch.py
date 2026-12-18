@@ -106,11 +106,12 @@ def find_set_championships(events, finished_only=True):
     for template, evs in by_template.items():
         if template == "none":
             continue
+        known_set = config.SC_TEMPLATES.get(template)
         sc_named = [e for e in evs if re.search(r"set\s*champ", e["name"] or "", re.I)]
-        if len(sc_named) / len(evs) < 0.6:
+        if not known_set and len(sc_named) / len(evs) < 0.6:
             continue
         sets = Counter(s for s in (set_in_name(e["name"]) for e in evs) if s)
-        template_set = sets.most_common(1)[0][0] if sets else None
+        template_set = known_set or (sets.most_common(1)[0][0] if sets else None)
         for e in evs:
             e["_set"] = template_set or set_in_name(e["name"]) or "Unknown set"
             chosen.append(e)
