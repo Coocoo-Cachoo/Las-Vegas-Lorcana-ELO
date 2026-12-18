@@ -415,6 +415,8 @@ def main():
         },
         "sets": set_order,
         "current_set": cur,
+        # Not released yet: their Set Champs wait in a dropdown on the Upcoming tab.
+        "next_sets": config.SETS[config.SETS.index(cur) + 1:] if cur in config.SETS else [],
         "style": set_style(cur),
         "upcoming": upcoming,
         "leaderboard": overall.table(names),

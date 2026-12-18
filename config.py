@@ -57,6 +57,12 @@ SETS = [
     "Into the Inkdark",
 ]
 
+# Play Hub templates already known to be a set's official Set Championships.
+# Only a helper: other templates are still recognized from their event names.
+SC_TEMPLATES = {
+    "40a1cc15-f9d6-482d-bbdc-e5236f8b65b9": "Into the Inkdark",
+}
+
 # Wide-release dates (YYYY-MM-DD). The site's "current set" (Season Ranking
 # default, banner and colors) switches on these dates.
 SET_RELEASES = {
