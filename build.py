@@ -299,6 +299,21 @@ def apply_account_overrides(events, names):
     return proxy
 
 
+def apply_draw_overrides(events):
+    """Mark the hand-reviewed draws in config.DRAW_OVERRIDES as intentional (no rating change)."""
+    wanted = {(e, r, frozenset((a, b))) for e, r, a, b in getattr(config, "DRAW_OVERRIDES", [])}
+    done = set()
+    for ev in events:
+        for rnd in ev["rounds"]:
+            for m in rnd["matches"]:
+                key = (ev["id"], rnd["n"], frozenset(m["p"]))
+                if key in wanted and m["draw"]:
+                    m["id_draw"], m["draw"] = True, False
+                    done.add(key)
+    for key in wanted - done:
+        print(f"Draw override not found: event {key[0]}, round {key[1]}")
+
+
 def main():
     events = []
     for path in glob.glob(os.path.join(EVENT_DIR, "*.json")):
@@ -314,6 +329,7 @@ def main():
     for ev in events:
         names.update(ev["players"])
 
+    apply_draw_overrides(events)  # before account swaps: ids are as Play Hub has them
     proxy = apply_account_overrides(events, names)
 
     overall = Ladder()
