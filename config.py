@@ -63,8 +63,9 @@ SC_TEMPLATES = {
     "40a1cc15-f9d6-482d-bbdc-e5236f8b65b9": "Into the Inkdark",
 }
 
-# Wide-release dates (YYYY-MM-DD). The site's "current set" (Season Ranking
-# default, banner and colors) switches on these dates.
+# Dates (YYYY-MM-DD) the site's "current set" (Season Ranking default, banner and
+# colors) switches. From Into the Inkdark on, use the first prerelease day, which
+# is when players treat a set as out, not the later wide release.
 SET_RELEASES = {
     "Attack of the Vine!": "2026-07-24",
     "Hyperia City": "2026-10-23",
@@ -171,17 +172,17 @@ DRAW_OVERRIDES = [
     (161208, 4, 6351, 10215),  # 2025-07-26 KingJulian vs moviebuffdrew
     (163972, 4, 36149, 49838),  # 2025-08-10 MonsterGamer vs Booster Bijuu
     (198980, 5, 28360, 29073),  # 2025-10-04 Tyr vs Mikko
-    (198980, 5, 61083, 49740),  # 2025-10-04 wolf vs Becker, Chris
+    (198980, 5, 61083, 49740),  # 2025-10-04 wolf vs Deadwithin
     (203885, 5, 35272, 12605),  # 2025-10-11 Cuffletts vs Malintent
     (203885, 5, 35275, 75452),  # 2025-10-11 XxexX vs BriDavis
     (206522, 3, 35270, 49838),  # 2025-10-12 CaseyK vs Booster Bijuu
-    (205674, 4, 49740, 8286),  # 2025-10-12 Becker, Chris vs Coocoo
+    (205674, 4, 49740, 8286),  # 2025-10-12 Deadwithin vs Coocoo
     (205674, 5, 35272, 8286),  # 2025-10-12 Cuffletts vs Coocoo
-    (205674, 5, 33217, 49740),  # 2025-10-12 Dillwagon vs Becker, Chris
+    (205674, 5, 33217, 49740),  # 2025-10-12 Dillwagon vs Deadwithin
     (205674, 5, 33223, 75452),  # 2025-10-12 real.kody.manabe vs BriDavis
     (199736, 4, 9006, 35272),  # 2025-10-18 Pac-Man vs Cuffletts
     (199736, 4, 46771, 35270),  # 2025-10-18 Pumpk1n_King vs CaseyK
-    (204736, 4, 8318, 49740),  # 2025-10-18 FatherBob11 vs Becker, Chris
+    (204736, 4, 8318, 49740),  # 2025-10-18 FatherBob11 vs Deadwithin
     (216231, 4, 35272, 10553),  # 2025-10-19 Cuffletts vs Ashap
     (216231, 5, 10553, 8687),  # 2025-10-19 Ashap vs Aggroskill
     (216231, 5, 31518, 35272),  # 2025-10-19 DirtyD vs Cuffletts
@@ -200,7 +201,7 @@ DRAW_OVERRIDES = [
     (274473, 4, 33217, 33223),  # 2026-01-25 Dillwagon vs real.kody.manabe
     (417270, 3, 9213, 8687),  # 2026-04-05 dotphew_CC_GG vs Aggroskill
     (493935, 4, 30659, 33223),  # 2026-04-11 deannstrange vs real.kody.manabe
-    (396847, 5, 38241, 49740),  # 2026-04-12 00Roen vs Becker, Chris
+    (396847, 5, 38241, 49740),  # 2026-04-12 00Roen vs Deadwithin
     (396847, 5, 59703, 52144),  # 2026-04-12 Kyraith vs Sweeko
     (436084, 4, 29073, 9213),  # 2026-04-12 Mikko vs dotphew_CC_GG
     (388193, 4, 9213, 18491),  # 2026-04-19 dotphew_CC_GG vs kody.manabe
@@ -241,6 +242,14 @@ DRAW_OVERRIDES = [
     (794147, 5, 31518, 227430),  # 2026-09-27 DirtyD vs AveryWL
     (794147, 5, 18491, 8718),  # 2026-09-27 kody.manabe vs SirJohnny5
     (791744, 4, 52144, 9213),  # 2026-09-27 Sweeko vs dotphew_CC_GG
+]
+
+# Matches Play Hub saved with no winner, where the winner is known. They count as a
+# normal win and loss. The game scores are assumed (2-1); only the winners are confirmed.
+# (event id, round, winner's player id, loser's player id, (winner's games, loser's games))
+RESULT_OVERRIDES = [
+    (614526, 6, 185543, 56238, (2, 1)),  # 2026-06-20 final: ApexMali beat MahomesFan
+    (609285, 8, 8687, 49740, (2, 1)),    # 2026-06-28 final: Aggroskill beat Deadwithin
 ]
 
 # Store tiers set by hand, overriding the estimate (e.g. a prerelease Play Hub

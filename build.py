@@ -314,6 +314,43 @@ def apply_draw_overrides(events):
         print(f"Draw override not found: event {key[0]}, round {key[1]}")
 
 
+def apply_result_overrides(events):
+    """Fill in matches Play Hub saved with no winner, from config.RESULT_OVERRIDES.
+
+    Play Hub's standings count such a match as a draw, so the two players' event
+    records move from a draw to a win and a loss."""
+    by_id = {ev["id"]: ev for ev in events}
+    for e, r, won, lost, (gw, gl) in getattr(config, "RESULT_OVERRIDES", []):
+        ev = by_id.get(e)
+        match = next((m for rnd in (ev["rounds"] if ev else []) if rnd["n"] == r
+                      for m in rnd["matches"]
+                      if set(m["p"]) == {won, lost} and m["winner"] is None and not m["bye"]), None)
+        if match is None:
+            print(f"Result override not found: event {e}, round {r}")
+            continue
+        match["winner"] = won
+        match["g"] = [gw, gl] if match["p"][0] == won else [gl, gw]
+        match["draw"] = match["id_draw"] = match["double_loss"] = False
+        for st in ev["standings"]:
+            if st["pid"] in (won, lost) and st.get("record"):
+                w, l_, d = (int(x) for x in st["record"].split("-"))
+                if d:
+                    w, l_ = (w + 1, l_) if st["pid"] == won else (w, l_ + 1)
+                    st["record"] = f"{w}-{l_}-{d - 1}"
+
+
+def display_names(events):
+    """Each player's latest name, except that a "Last, First" name (how one store's
+    event saved some players) is only used when the player has no other name."""
+    names = {}
+    for ev in events:  # oldest to newest
+        for pid, name in ev["players"].items():
+            if "," in name and "," not in names.get(pid, ","):
+                continue
+            names[pid] = name
+    return names
+
+
 def main():
     events = []
     for path in glob.glob(os.path.join(EVENT_DIR, "*.json")):
@@ -324,11 +361,9 @@ def main():
         events.append(ev)
     events.sort(key=lambda e: (e["start"], e["id"]))
 
-    # Latest display name wins.
-    names = {}
-    for ev in events:
-        names.update(ev["players"])
+    names = display_names(events)
 
+    apply_result_overrides(events)
     apply_draw_overrides(events)  # before account swaps: ids are as Play Hub has them
     proxy = apply_account_overrides(events, names)
 
