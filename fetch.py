@@ -1,7 +1,8 @@
 """Pull finished Las Vegas-area Set Championships from Ravensburger Play Hub.
 
-Finished events never change, so each one is saved once under data/events/
-and skipped on later runs. Run:  python fetch.py
+Each finished event is saved under data/events/. Stores sometimes fix results
+late, and Play Hub can miss a round, so an event is read again every night for
+its first week and then left alone. Run:  python fetch.py
 """
 import json
 import os
@@ -12,6 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 
 import config
 
@@ -240,24 +242,46 @@ def save_upcoming():
     print(f"{len(events)} upcoming events, {len(out)} upcoming Set Championships")
 
 
+REREAD_DAYS = 7
+
+
+def still_settling(start):
+    """True for a week after an event starts, while late fixes can still arrive."""
+    began = datetime.fromisoformat(start.replace("Z", "+00:00"))
+    return datetime.now(timezone.utc) - began < timedelta(days=REREAD_DAYS)
+
+
+def lost_something(new, old):
+    """Play Hub sometimes answers "not found" for a round or the standings.
+    A copy with fewer matches or standings never replaces a fuller one."""
+    def matches(d):
+        return sum(len(r["matches"]) for r in d["rounds"])
+    return matches(new) < matches(old) or len(new["standings"]) < len(old["standings"])
+
+
 def main():
     try:
         save_upcoming()
     except Exception as err:  # noqa: BLE001
-        print(f"  could not refresh upcoming Set Championships: {err}", file=sys.stderr)
+        # Stopping here keeps yesterday's page up. Going on would publish an
+        # empty Upcoming tab, because the list isn't saved between runs.
+        sys.exit(f"Could not read the upcoming Set Championships, so nothing was updated: {err}")
     os.makedirs(EVENT_DIR, exist_ok=True)
     print("Listing past Las Vegas-area events…")
     events = list_past_events()
     scs = find_set_championships(events)
     print(f"{len(events)} past events, {len(scs)} finished Set Championships")
 
-    new = 0
-    failed = 0
+    new = updated = failed = 0
     for e in scs:
         path = os.path.join(EVENT_DIR, f"{e['id']}.json")
+        saved = None
         if os.path.exists(path):
-            continue
-        print(f"  fetching {e['start_datetime'][:10]} {e['name']} ({(e.get('store') or {}).get('name')})")
+            if not still_settling(e["start_datetime"]):
+                continue
+            with open(path) as f:
+                saved = json.load(f)
+        print(f"  {'checking again' if saved else 'fetching'} {e['start_datetime'][:10]} {e['name']} ({(e.get('store') or {}).get('name')})")
         try:
             data = fetch_event(e)
         except Exception as err:  # noqa: BLE001
@@ -267,14 +291,22 @@ def main():
         if not any(r["matches"] for r in data["rounds"]):
             print(f"  skipped event {e['id']}: no matches recorded", file=sys.stderr)
             continue
+        if saved:
+            if data == saved:
+                continue
+            if lost_something(data, saved):
+                print(f"  kept the saved copy of event {e['id']}: tonight's is missing something", file=sys.stderr)
+                continue
+            updated += 1
+        else:
+            new += 1
         with open(path, "w") as f:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-        new += 1
 
     index = [{"id": e["id"], "start": e["start_datetime"], "set": e["_set"]} for e in scs]
     with open(INDEX_PATH, "w") as f:
         json.dump(index, f, indent=1)
-    print(f"Done: {new} new event(s) saved, {failed} failed.")
+    print(f"Done: {new} new event(s) saved, {updated} updated, {failed} failed.")
 
 
 if __name__ == "__main__":
