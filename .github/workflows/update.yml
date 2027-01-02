@@ -33,10 +33,16 @@ jobs:
         run: python test_engine.py
       - name: Pull new Set Championships from Play Hub
         run: python fetch.py
+      - name: Hide players who asked not to be named
+        run: python hide.py
+        env:
+          HIDDEN_PLAYERS: ${{ secrets.HIDDEN_PLAYERS }}
       - name: Estimate store tiers
         run: python tiers.py
       - name: Calculate ratings
         run: python build.py
+        env:
+          HIDDEN_PLAYERS: ${{ secrets.HIDDEN_PLAYERS }}
       - name: Save new event data
         run: |
           git config user.name "elo-bot"

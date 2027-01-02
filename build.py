@@ -10,6 +10,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import config
+import hide
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVENT_DIR = os.path.join(HERE, "data", "events")
@@ -237,21 +238,16 @@ def season_table(ladder, evs, names):
     return rows
 
 
-HIDDEN_NAME = "Hidden player"
-
-
 def hide_players(data):
     """Players who asked to be hidden keep their results (so nobody else's rating
     changes) but show as "Hidden player" everywhere on the site."""
-    wanted = {str(x).strip().lower() for x in getattr(config, "HIDDEN_PLAYERS", [])}
-    if not wanted:
-        return
+    wanted = hide.wanted() | {hide.HIDDEN_NAME.lower()}
     ids = {p["id"] for p in data["leaderboard"]
            if str(p["id"]) in wanted or p["name"].lower() in wanted}
 
     def fix(row):
         if row and (row.get("id") in ids or str(row.get("name", "")).lower() in wanted):
-            row["name"] = HIDDEN_NAME
+            row["name"] = hide.HIDDEN_NAME
 
     for row in data["leaderboard"]:
         fix(row)
@@ -264,39 +260,36 @@ def hide_players(data):
             fix(row)
 
 
-def apply_account_overrides(events, names):
-    """Move results played on someone else's account to the real player.
+CORRECTED = "Result corrected."
 
-    Returns {account id: [card info]} so the account owner's page can still
-    show the event (not rated, no badges) with a pointer to who played it.
+
+def apply_result_corrections(events, names):
+    """Move an event's results from one player to another (config.RESULT_CORRECTIONS).
+
+    Returns {from id: [card info]} so that player's page can still list the
+    event, unrated, without saying more than that the result was corrected.
     """
     by_id = {ev["id"]: ev for ev in events}
-    proxy = defaultdict(list)
-    for o in getattr(config, "ACCOUNT_OVERRIDES", []):
+    cards = defaultdict(list)
+    for o in getattr(config, "RESULT_CORRECTIONS", []):
         ev = by_id.get(o["event"])
         if not ev:
             continue
-        acc, real = o["account"], o["player"]
-        acc_name = ev["players"].get(str(acc)) or names.get(str(acc), f"Player {acc}")
-        real_name = names.get(str(real), f"Player {real}")
-        swap = lambda x: real if x == acc else x
-        ev["players"] = {(str(real) if k == str(acc) else k): (real_name if k == str(acc) else v)
+        old, new = o["from"], o["to"]
+        new_name = names.get(str(new), f"Player {new}")
+        swap = lambda x: new if x == old else x
+        ev["players"] = {(str(new) if k == str(old) else k): (new_name if k == str(old) else v)
                          for k, v in ev["players"].items()}
         for rnd in ev["rounds"]:
             for m in rnd["matches"]:
                 m["p"] = [swap(x) for x in m["p"]]
                 m["winner"] = swap(m["winner"])
-        row = None
         for st in ev["standings"]:
-            if st["pid"] == acc:
-                st["pid"] = real
-                row = st
-        note = f"{real_name} played this event on {acc_name}'s Play Hub account."
-        ev.setdefault("overrides", []).append({"player": real, "account": acc, "account_name": acc_name, "note": note})
-        proxy[str(acc)].append({"e": ev["id"], "by": real, "by_name": real_name,
-                                "place": row["rank"] if row else None, "rec": row["record"] if row else None,
-                                "note": f"Played by {real_name} on this account. Results count for {real_name}."})
-    return proxy
+            if st["pid"] == old:
+                st["pid"] = new
+        ev["corrected"] = True
+        cards[str(old)].append({"e": ev["id"]})
+    return cards
 
 
 def apply_draw_overrides(events):
@@ -364,8 +357,8 @@ def main():
     names = display_names(events)
 
     apply_result_overrides(events)
-    apply_draw_overrides(events)  # before account swaps: ids are as Play Hub has them
-    proxy = apply_account_overrides(events, names)
+    apply_draw_overrides(events)  # before corrections: ids are as Play Hub has them
+    corrected = apply_result_corrections(events, names)
 
     overall = Ladder()
     seasons = defaultdict(Ladder)  # used for each season's records and stats
@@ -393,7 +386,6 @@ def main():
             for s in ev["standings"]
         ]
         champ = st[0] if st else None
-        notes = [o["note"] for o in ev.get("overrides", [])]
         results.append({
             "id": ev["id"],
             "name": ev["name"],
@@ -405,8 +397,7 @@ def main():
             "url": ev["url"],
             "champion": champ,
             "standings": st,
-            "note": " ".join(notes) or None,
-            "played_on": {str(o["player"]): o["account_name"] for o in ev.get("overrides", [])} or None,
+            "note": CORRECTED if ev.get("corrected") else None,
         })
 
     # Placeholders for SCs missing from Play Hub (shown, not rated).
@@ -474,7 +465,7 @@ def main():
         "seasons": {s: season_table(seasons[s], season_events[s], names) for s in set_order},
         "history": {str(p): h for p, h in overall.history.items()},
         "events": results,
-        "account_events": proxy,
+        "corrected_events": corrected,
     }
     hide_players(data)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

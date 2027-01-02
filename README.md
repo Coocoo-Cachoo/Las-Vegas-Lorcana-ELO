@@ -22,8 +22,9 @@ Click any player for their profile, head-to-head and event-by-event rating chang
 ## How it updates
 GitHub Actions (`.github/workflows/update.yml`) runs every night, on every push, and whenever you press **Actions → Update Elo → Run workflow**:
 1. `fetch.py` pulls finished SCs within 25 miles of Las Vegas and saves new ones under `data/events/`.
-2. `build.py` recalculates all ratings into `site/data.json`.
-3. The `site/` folder is published to GitHub Pages.
+2. `hide.py` swaps the names of players who asked not to be named for "Hidden player". The list is a private GitHub setting, never a file here.
+3. `build.py` recalculates all ratings into `site/data.json`.
+4. The `site/` folder is published to GitHub Pages.
 
 ## Settings
 Edit `config.py` to change the area or Elo settings, add a new set's name, or force an event in or out (`FORCE_INCLUDE` / `FORCE_EXCLUDE`).
